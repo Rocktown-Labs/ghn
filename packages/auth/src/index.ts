@@ -4,42 +4,67 @@ import * as schema from "@ghn/db/schema/auth";
 import { env } from "@ghn/env/server";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { admin } from "better-auth/plugins";
 
 export function createAuth() {
   const db = createDb();
 
   return betterAuth({
+    advanced: {
+      crossSubDomainCookies: env.COOKIE_DOMAIN
+        ? {
+            domain: env.COOKIE_DOMAIN,
+            enabled: true,
+          }
+        : undefined,
+      defaultCookieAttributes: {
+        httpOnly: true,
+        sameSite: "none",
+        secure: true,
+      },
+    },
+    baseURL: env.BETTER_AUTH_URL,
     database: drizzleAdapter(db, {
       provider: "sqlite",
 
-      schema: schema,
+      schema,
     }),
-    trustedOrigins: [env.CORS_ORIGIN, "ghn://", "exp://", "http://localhost:8081"],
+    databaseHooks: {
+      user: {
+        create: {
+          before: async (user) => {
+            const adminEmail = env.ADMIN_EMAIL || "camstewart7@gmail.com";
+            if (user.email === adminEmail) {
+              return {
+                data: {
+                  ...user,
+                  role: "admin",
+                },
+              };
+            }
+            return {
+              data: user,
+            };
+          },
+        },
+      },
+    },
     emailAndPassword: {
       enabled: true,
     },
-    // uncomment cookieCache setting when ready to deploy to Cloudflare using *.workers.dev domains
-    // session: {
-    //   cookieCache: {
-    //     enabled: true,
-    //     maxAge: 60,
-    //   },
-    // },
+    plugins: [expo(), admin()],
     secret: env.BETTER_AUTH_SECRET,
-    baseURL: env.BETTER_AUTH_URL,
-    advanced: {
-      defaultCookieAttributes: {
-        sameSite: "none",
-        secure: true,
-        httpOnly: true,
+    session: {
+      cookieCache: {
+        enabled: true,
+        maxAge: 60,
       },
-      // uncomment crossSubDomainCookies setting when ready to deploy and replace <your-workers-subdomain> with your actual workers subdomain
-      // https://developers.cloudflare.com/workers/wrangler/configuration/#workersdev
-      // crossSubDomainCookies: {
-      //   enabled: true,
-      //   domain: "<your-workers-subdomain>",
-      // },
     },
-    plugins: [expo()],
+    trustedOrigins: [
+      env.CORS_ORIGIN,
+      "ghn://",
+      "exp://",
+      "http://localhost:8081",
+    ],
   });
 }

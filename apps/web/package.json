@@ -5,7 +5,8 @@
   "scripts": {
     "build": "vite build",
     "serve": "vite preview",
-    "dev:bare": "vite dev"
+    "dev:bare": "vite dev",
+    "check-types": "tsc --noEmit"
   },
   "dependencies": {
     "@ghn/env": "workspace:*",
@@ -23,6 +24,7 @@
     "react-dom": "^19.2.6",
     "sonner": "^2.0.7",
     "tailwindcss": "^4.2.2",
+    "three": "^0.184.0",
     "zod": "catalog:"
   },
   "devDependencies": {
@@ -33,6 +35,7 @@
     "@testing-library/react": "^16.3.2",
     "@types/react": "^19.2.15",
     "@types/react-dom": "catalog:",
+    "@types/three": "^0.184.1",
     "@vitejs/plugin-react": "^6.0.1",
     "alchemy": "catalog:",
     "jsdom": "^29.0.2",

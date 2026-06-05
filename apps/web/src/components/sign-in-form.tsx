@@ -3,6 +3,7 @@ import { Input } from "@ghn/ui/components/input";
 import { Label } from "@ghn/ui/components/label";
 import { useForm } from "@tanstack/react-form";
 import { useNavigate } from "@tanstack/react-router";
+import { ShieldCheck, Truck, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import z from "zod";
 
@@ -10,7 +11,11 @@ import { authClient } from "@/lib/auth-client";
 
 import Loader from "./loader";
 
-export default function SignInForm({ onSwitchToSignUp }: { onSwitchToSignUp: () => void }) {
+export default function SignInForm({
+  onSwitchToSignUp,
+}: {
+  onSwitchToSignUp: () => void;
+}) {
   const navigate = useNavigate({
     from: "/",
   });
@@ -28,21 +33,21 @@ export default function SignInForm({ onSwitchToSignUp }: { onSwitchToSignUp: () 
           password: value.password,
         },
         {
+          onError: (error) => {
+            toast.error(error.error.message || error.error.statusText);
+          },
           onSuccess: () => {
             navigate({
               to: "/dashboard",
             });
-            toast.success("Sign in successful");
+            toast.success("Welcome back!");
           },
-          onError: (error) => {
-            toast.error(error.error.message || error.error.statusText);
-          },
-        },
+        }
       );
     },
     validators: {
       onSubmit: z.object({
-        email: z.email("Invalid email address"),
+        email: z.string().email("Invalid email address"),
         password: z.string().min(8, "Password must be at least 8 characters"),
       }),
     },
@@ -53,82 +58,212 @@ export default function SignInForm({ onSwitchToSignUp }: { onSwitchToSignUp: () 
   }
 
   return (
-    <div className="mx-auto w-full mt-10 max-w-md p-6">
-      <h1 className="mb-6 text-center text-3xl font-bold">Welcome Back</h1>
+    <div className="min-h-[85vh] flex items-center justify-center p-6 select-none relative overflow-hidden">
+      {/* Background Neon Gradients */}
+      <div className="absolute top-1/4 left-1/4 h-[400px] w-[400px] rounded-full bg-indigo-500/10 blur-[120px] -z-10" />
+      <div className="absolute bottom-1/4 right-1/4 h-[350px] w-[350px] rounded-full bg-purple-500/5 blur-[100px] -z-10" />
 
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          form.handleSubmit();
-        }}
-        className="space-y-4"
-      >
-        <div>
-          <form.Field name="email">
-            {(field) => (
-              <div className="space-y-2">
-                <Label htmlFor={field.name}>Email</Label>
-                <Input
-                  id={field.name}
-                  name={field.name}
-                  type="email"
-                  value={field.state.value}
-                  onBlur={field.handleBlur}
-                  onChange={(e) => field.handleChange(e.target.value)}
-                />
-                {field.state.meta.errors.map((error) => (
-                  <p key={error?.message} className="text-red-500">
-                    {error?.message}
-                  </p>
-                ))}
+      {/* Main Container Split Layout */}
+      <div className="w-full max-w-4xl bg-neutral-900/40 border border-neutral-800 rounded-3xl overflow-hidden shadow-2xl flex flex-col md:flex-row relative">
+        <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-white/0 via-white/10 to-white/0" />
+
+        {/* Left Side: Brand Value Props */}
+        <div className="w-full md:w-1/2 bg-neutral-900/50 p-8 md:p-12 border-b md:border-b-0 md:border-r border-neutral-800 flex flex-col justify-between gap-8">
+          <div className="space-y-6">
+            {/* Logo */}
+            <div className="flex items-center gap-3">
+              <img
+                src="/images/logo.png"
+                alt="GHN Logo"
+                className="h-10 w-auto"
+              />
+              <div className="leading-none">
+                <span className="text-sm font-black tracking-widest text-white uppercase block">
+                  Glowing
+                </span>
+                <span className="text-[10px] font-extrabold tracking-wider text-neutral-400 uppercase">
+                  House Numbers
+                </span>
               </div>
-            )}
-          </form.Field>
+            </div>
+
+            <div className="space-y-2">
+              <h2 className="text-2xl font-black text-white">Welcome Back</h2>
+              <p className="text-xs text-neutral-400 leading-relaxed font-semibold">
+                Sign in to check print status, update shipping coordinates,
+                download float spacer templates, or manage orders.
+              </p>
+            </div>
+          </div>
+
+          {/* Marketing points list */}
+          <div className="space-y-4">
+            <div className="flex gap-3">
+              <div className="p-1 rounded-lg bg-indigo-500/10 text-indigo-400 shrink-0 h-6 w-6 flex items-center justify-center">
+                <Truck className="h-3.5 w-3.5" />
+              </div>
+              <div>
+                <h4 className="text-xs font-bold text-white">
+                  Automated Fulfill Alert
+                </h4>
+                <p className="text-[10px] text-neutral-400 font-medium mt-0.5">
+                  Instant alerts when our printer and Shippo labels purchase
+                  completes.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex gap-3">
+              <div className="p-1 rounded-lg bg-purple-500/10 text-purple-400 shrink-0 h-6 w-6 flex items-center justify-center">
+                <ShieldCheck className="h-3.5 w-3.5" />
+              </div>
+              <div>
+                <h4 className="text-xs font-bold text-white">
+                  Design File Safety
+                </h4>
+                <p className="text-[10px] text-neutral-400 font-medium mt-0.5">
+                  Your layout profiles and character dimensions are stored
+                  securely.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex gap-3">
+              <div className="p-1 rounded-lg bg-emerald-500/10 text-emerald-400 shrink-0 h-6 w-6 flex items-center justify-center">
+                <Sparkles className="h-3.5 w-3.5" />
+              </div>
+              <div>
+                <h4 className="text-xs font-bold text-white">
+                  Direct Support Channel
+                </h4>
+                <p className="text-[10px] text-neutral-400 font-medium mt-0.5">
+                  24-hour response SLA from the engineering & print farm crew.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="text-[10px] text-neutral-500 font-semibold uppercase tracking-wider">
+            Premium custom address systems
+          </div>
         </div>
 
-        <div>
-          <form.Field name="password">
-            {(field) => (
-              <div className="space-y-2">
-                <Label htmlFor={field.name}>Password</Label>
-                <Input
-                  id={field.name}
-                  name={field.name}
-                  type="password"
-                  value={field.state.value}
-                  onBlur={field.handleBlur}
-                  onChange={(e) => field.handleChange(e.target.value)}
-                />
-                {field.state.meta.errors.map((error) => (
-                  <p key={error?.message} className="text-red-500">
-                    {error?.message}
-                  </p>
-                ))}
-              </div>
-            )}
-          </form.Field>
-        </div>
+        {/* Right Side: Account Sign In Form */}
+        <div className="w-full md:w-1/2 p-8 md:p-12 flex flex-col justify-center">
+          <div className="mb-6">
+            <h3 className="text-xl font-black text-white">Account Login</h3>
+            <p className="text-xs text-neutral-400 font-semibold mt-1">
+              Access client portal & queue details.
+            </p>
+          </div>
 
-        <form.Subscribe
-          selector={(state) => ({ canSubmit: state.canSubmit, isSubmitting: state.isSubmitting })}
-        >
-          {({ canSubmit, isSubmitting }) => (
-            <Button type="submit" className="w-full" disabled={!canSubmit || isSubmitting}>
-              {isSubmitting ? "Submitting..." : "Sign In"}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              form.handleSubmit();
+            }}
+            className="space-y-5"
+          >
+            {/* Email */}
+            <div>
+              <form.Field name="email">
+                {(field) => (
+                  <div className="space-y-1.5">
+                    <Label
+                      htmlFor={field.name}
+                      className="text-[10px] uppercase tracking-widest font-black text-neutral-400"
+                    >
+                      Email Address
+                    </Label>
+                    <Input
+                      id={field.name}
+                      name={field.name}
+                      type="email"
+                      placeholder="cam@example.com"
+                      value={field.state.value}
+                      onBlur={field.handleBlur}
+                      onChange={(e) => field.handleChange(e.target.value)}
+                      className="bg-neutral-950 border-neutral-800 rounded-xl text-white placeholder-neutral-700 text-sm font-medium"
+                    />
+                    {field.state.meta.errors.map((error) => (
+                      <p
+                        key={error?.message}
+                        className="text-xs text-rose-500 font-bold mt-1"
+                      >
+                        {error?.message}
+                      </p>
+                    ))}
+                  </div>
+                )}
+              </form.Field>
+            </div>
+
+            {/* Password */}
+            <div>
+              <form.Field name="password">
+                {(field) => (
+                  <div className="space-y-1.5">
+                    <Label
+                      htmlFor={field.name}
+                      className="text-[10px] uppercase tracking-widest font-black text-neutral-400"
+                    >
+                      Password
+                    </Label>
+                    <Input
+                      id={field.name}
+                      name={field.name}
+                      type="password"
+                      placeholder="••••••••"
+                      value={field.state.value}
+                      onBlur={field.handleBlur}
+                      onChange={(e) => field.handleChange(e.target.value)}
+                      className="bg-neutral-950 border-neutral-800 rounded-xl text-white placeholder-neutral-700 text-sm font-medium"
+                    />
+                    {field.state.meta.errors.map((error) => (
+                      <p
+                        key={error?.message}
+                        className="text-xs text-rose-500 font-bold mt-1"
+                      >
+                        {error?.message}
+                      </p>
+                    ))}
+                  </div>
+                )}
+              </form.Field>
+            </div>
+
+            <form.Subscribe
+              selector={(state) => ({
+                canSubmit: state.canSubmit,
+                isSubmitting: state.isSubmitting,
+              })}
+            >
+              {({ canSubmit, isSubmitting }) => (
+                <Button
+                  type="submit"
+                  className="w-full rounded-xl bg-white hover:bg-neutral-200 text-black font-black uppercase tracking-widest text-xs py-3.5 transition-all shadow-[0_0_15px_rgba(255,255,255,0.1)] active:scale-[0.98]"
+                  disabled={!canSubmit || isSubmitting}
+                >
+                  {isSubmitting ? "Authenticating..." : "Sign In"}
+                </Button>
+              )}
+            </form.Subscribe>
+          </form>
+
+          <div className="mt-6 text-center border-t border-neutral-800/60 pt-4">
+            <span className="text-xs text-neutral-500 font-semibold">
+              Need an account?{" "}
+            </span>
+            <Button
+              variant="link"
+              onClick={onSwitchToSignUp}
+              className="text-white hover:text-neutral-300 font-bold text-xs p-0 h-auto"
+            >
+              Sign Up
             </Button>
-          )}
-        </form.Subscribe>
-      </form>
-
-      <div className="mt-4 text-center">
-        <Button
-          variant="link"
-          onClick={onSwitchToSignUp}
-          className="text-indigo-600 hover:text-indigo-800"
-        >
-          Need an account? Sign Up
-        </Button>
+          </div>
+        </div>
       </div>
     </div>
   );
