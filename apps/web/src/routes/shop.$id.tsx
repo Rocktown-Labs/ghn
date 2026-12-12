@@ -1,4 +1,9 @@
-import { useParams, createFileRoute, Link } from "@tanstack/react-router";
+import {
+  useLocation,
+  useParams,
+  createFileRoute,
+  Link,
+} from "@tanstack/react-router";
 import {
   Layers,
   Maximize2,
@@ -48,67 +53,29 @@ const ProductDetailComponent = () => {
     setMounted(true);
   }, []);
 
-  // Customization States
+  const search = useLocation({ select: (location) => location.searchStr });
+  const params = new URLSearchParams(search);
+  const color = params.get("color");
+  const solid = params.get("line") === "envision3d";
+  const initialSolid =
+    SOLID_COLOR_OPTIONS.find((option) => option.id === color) ??
+    SOLID_COLOR_OPTIONS[0];
+  const initialGlow =
+    COLOR_OPTIONS.find((option) => option.id === color) ?? COLOR_OPTIONS[0];
   const [activeCategory, setActiveCategory] = React.useState<
     "Glow" | "Solids" | "Mattes" | "Metallics"
-  >(() => {
-    if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
-      const l = params.get("line");
-      const c = params.get("color");
-      if (l === "ghn") {
-        return "Glow";
-      }
-      if (l === "envision3d" && c) {
-        const found = SOLID_COLOR_OPTIONS.find((opt) => opt.id === c);
-        if (found) {
-          if (found.category === "Mattes") {
-            return "Mattes";
-          }
-          if (found.category === "Metallics") {
-            return "Metallics";
-          }
-        }
-        return "Solids";
-      }
-    }
-    return "Glow";
-  });
-  const [activeColor, setActiveColor] = React.useState<string>(() => {
-    if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
-      const c = params.get("color");
-      if (c) {
-        return c;
-      }
-    }
-    return "green";
-  });
-  const [activeSize, setActiveSize] = React.useState<SizeId>(() => {
-    if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
-      const s = params.get("size");
-      if (s === "small" || s === "medium" || s === "large") {
-        return s;
-      }
-    }
-    return "medium";
-  });
-  const [activeFont, setActiveFont] = React.useState<FontId>(() => {
-    if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
-      const f = params.get("font");
-      if (
-        f === "modern" ||
-        f === "script" ||
-        f === "serif" ||
-        f === "stencil"
-      ) {
-        return f;
-      }
-    }
-    return "modern";
-  });
+  >(solid ? initialSolid.category : "Glow");
+  const [activeColor, setActiveColor] = React.useState<string>(
+    solid ? initialSolid.id : initialGlow.id
+  );
+  const [activeSize, setActiveSize] = React.useState<SizeId>(
+    SIZE_OPTIONS.find((option) => option.id === params.get("size"))?.id ??
+      "medium"
+  );
+  const [activeFont, setActiveFont] = React.useState<FontId>(
+    FONT_OPTIONS.find((option) => option.id === params.get("font"))?.id ??
+      "modern"
+  );
   const [quantity, setQuantity] = React.useState(1);
 
   const line: "ghn" | "envision3d" =
