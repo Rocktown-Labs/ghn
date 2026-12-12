@@ -23,7 +23,7 @@ const RootDocument = () => (
       <CartProvider>
         <div className="min-h-svh">
           <Header />
-          <div className="pb-24 pt-4 md:pb-0 md:pt-24">
+          <div className="pb-24 pt-4 md:pb-0 md:pt-32">
             <Outlet />
           </div>
         </div>

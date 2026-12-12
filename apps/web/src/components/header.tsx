@@ -22,16 +22,43 @@ const Header = () => {
 
   return (
     <>
-      <nav className="hidden md:block fixed inset-x-0 top-0 z-50 bg-neutral-950/95 border-b border-white/10">
-        <div className="mx-auto px-6 max-w-7xl">
-          <div className="py-5">
+      {/* 1. Desktop - Floating Pill Header */}
+      <nav className="hidden md:block fixed top-6 left-0 right-0 z-50 slide-in-diagonal select-none">
+        <div className="container mx-auto px-6 max-w-7xl">
+          <div className="bg-neutral-950/80 backdrop-blur-xl border border-white/10 rounded-2xl px-6 py-4 shadow-2xl">
             <div className="flex items-center justify-between">
+              {/* Logo: G H N circles overlapping */}
               <Link
+                aria-label="GHN – Glowing House Numbers home"
                 to="/"
-                className="font-bold tracking-tight text-white text-lg"
+                className="flex items-center -space-x-3 group shrink-0"
               >
-                <span className="text-[#A1FFAC]">Glowing</span> House Numbers
+                <div
+                  className="w-10 h-10 rounded-full flex items-center justify-center glow-effect relative overflow-hidden transition-all duration-300 group-hover:scale-105 shadow-[0_0_15px_rgba(161,255,172,0.4)] z-10"
+                  style={{ backgroundColor: "#A1FFAC" }}
+                >
+                  <span className="text-black font-black text-lg relative z-10 tracking-tighter">
+                    G
+                  </span>
+                </div>
+                <div
+                  className="w-10 h-10 rounded-full flex items-center justify-center glow-effect relative overflow-hidden transition-all duration-300 group-hover:scale-105 shadow-[0_0_15px_rgba(241,123,143,0.4)] z-20"
+                  style={{ backgroundColor: "#F17B8F" }}
+                >
+                  <span className="text-white font-black text-lg relative z-10 tracking-tighter">
+                    H
+                  </span>
+                </div>
+                <div
+                  className="w-10 h-10 rounded-full flex items-center justify-center glow-effect relative overflow-hidden transition-all duration-300 group-hover:scale-105 shadow-[0_0_15px_rgba(122,192,233,0.4)] z-30"
+                  style={{ backgroundColor: "#7AC0E9" }}
+                >
+                  <span className="text-black font-black text-lg relative z-10 tracking-tighter">
+                    N
+                  </span>
+                </div>
               </Link>
+
               {/* Nav Links */}
               <div className="flex items-center space-x-8">
                 {["/", "/shop", "/about"].map((href) => {
@@ -68,7 +95,7 @@ const Header = () => {
 
               {/* Cart + Auth */}
               <div className="flex items-center space-x-4">
-                <Link to="/cart" className="relative group">
+                <Link aria-label="Cart" to="/cart" className="relative group">
                   <Button
                     variant="ghost"
                     size="icon"
@@ -115,6 +142,11 @@ const Header = () => {
                         className="rounded-full hover:bg-neutral-800 text-neutral-300 hover:text-white"
                       >
                         Sign In
+                      </Button>
+                    </Link>
+                    <Link to="/login">
+                      <Button className="rounded-full bg-white hover:bg-neutral-200 text-black font-bold glow-effect transition-all active:scale-[0.97]">
+                        Get Started
                       </Button>
                     </Link>
                   </div>
