@@ -338,9 +338,6 @@ const CartComponent = () => {
                           style={{ backgroundColor: activeHex }}
                         />
                         <div className="w-10 h-14 bg-neutral-900 rounded border border-neutral-800 flex items-center justify-center relative">
-                          {/* Mini spacer rod shadows */}
-                          <div className="absolute top-4 left-1 w-0.5 h-6 bg-neutral-950/60 transform rotate-12" />
-                          <div className="absolute bottom-4 right-1 w-0.5 h-6 bg-neutral-950/60 transform rotate-12" />
                           <span
                             className="text-2xl font-black drop-shadow-[2px_4px_6px_rgba(0,0,0,0.9)]"
                             style={
@@ -385,12 +382,6 @@ const CartComponent = () => {
                             Size:{" "}
                             <span className="text-neutral-300">
                               {sizeName} ({sizeDimensions})
-                            </span>
-                          </span>
-                          <span className="block">
-                            Hardware:{" "}
-                            <span className="text-neutral-300">
-                              Concealed Studs & Spacers (1/2" Float)
                             </span>
                           </span>
                           <span className="block">
@@ -505,19 +496,6 @@ const CartComponent = () => {
                       : `$${shippingCost.toFixed(2)}`}
                   </span>
                 </div>
-                <div className="flex justify-between">
-                  <span>Concealed Hardware Kit</span>
-                  <span className="text-emerald-400 font-bold uppercase tracking-wider text-[10px]">
-                    Included Free
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span>Estimated Tax</span>
-                  <span className="text-neutral-500 font-mono">
-                    Calculated at checkout
-                  </span>
-                </div>
-
                 {/* Shipping Options Calculator Section */}
                 <div className="border-t border-neutral-800/80 pt-4 mt-2">
                   <button

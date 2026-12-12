@@ -231,8 +231,7 @@ const HomeComponent = () => {
               />
               <p className="text-[10px] text-neutral-400 mt-2 leading-relaxed">
                 Enter your custom address combination (numbers and letters
-                supported, e.g. 42, 102B, or SHED). Spacers scale dynamically to
-                hold the characters perfectly.
+                supported, e.g. 42, 102B, or SHED).
               </p>
             </div>
           </div>

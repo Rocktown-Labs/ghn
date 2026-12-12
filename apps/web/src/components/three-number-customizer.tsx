@@ -4,6 +4,7 @@ import { TextGeometry } from "three/addons/geometries/TextGeometry.js";
 import type { Font } from "three/addons/loaders/FontLoader.js";
 import { FontLoader } from "three/addons/loaders/FontLoader.js";
 
+import { mountPoints } from "../lib/mount-points";
 import type { ColorId, SolidColorId, FontId } from "../lib/store";
 import { HEX_COLORS, SOLID_HEX_COLORS, FONTS } from "../lib/store";
 
@@ -14,6 +15,40 @@ interface ThreeNumberCustomizerProps {
   font: FontId;
   line?: "ghn" | "envision3d";
 }
+
+// Blur the same glyph outlines onto the wall, including interior cutouts.
+const haloTexture = (
+  shapes: THREE.Shape[],
+  center: THREE.Vector3,
+  width: number,
+  height: number
+) => {
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.ceil(width * 180);
+  canvas.height = Math.ceil(height * 180);
+  const ctx = canvas.getContext("2d");
+  if (!ctx) {
+    return null;
+  }
+  ctx.translate(canvas.width / 2, canvas.height / 2);
+  ctx.scale(180, -180);
+  ctx.translate(-center.x, -center.y);
+  ctx.fillStyle = "white";
+  ctx.filter = "blur(18px)";
+  for (const shape of shapes) {
+    const paths = shape.extractPoints(16);
+    ctx.beginPath();
+    for (const loop of [paths.shape, ...paths.holes]) {
+      ctx.moveTo(loop[0].x, loop[0].y);
+      for (const point of loop) {
+        ctx.lineTo(point.x, point.y);
+      }
+      ctx.closePath();
+    }
+    ctx.fill("evenodd");
+  }
+  return new THREE.CanvasTexture(canvas);
+};
 
 export default function ThreeNumberCustomizer({
   digits = "102A",
@@ -26,21 +61,18 @@ export default function ThreeNumberCustomizer({
   const [isLoadingFont, setIsLoadingFont] = React.useState(false);
   const [loadingError, setLoadingError] = React.useState(false);
 
-  // Store references for dynamic updates in the render loop without rebuilding the whole scene
-  const textMeshRef = React.useRef<THREE.Mesh | null>(null);
-  const spacersGroupRef = React.useRef<THREE.Group | null>(null);
-  const glowLightRef = React.useRef<THREE.PointLight | null>(null);
   const fontCache = React.useRef<Record<string, Font>>({});
 
   // Track mouse interactions for custom drag-to-tilt
+  const redraw = React.useRef<(() => void) | null>(null);
   const mouseState = React.useRef({
-    currentRotX: 0.1,
-    currentRotY: -0.2,
+    currentRotX: 0,
+    currentRotY: 0,
     isDragging: false,
     prevX: 0,
     prevY: 0,
-    targetRotX: 0.1,
-    targetRotY: -0.2,
+    targetRotX: 0,
+    targetRotY: 0,
   });
 
   const isSolid = line === "envision3d";
@@ -64,8 +96,12 @@ export default function ThreeNumberCustomizer({
 
     // 2. Camera Setup
     const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
-    const camDistance = Math.max(5.8, digits.length * 1.3);
-    camera.position.set(0, 0, camDistance);
+    const wallZ = -0.28;
+    let span = 1;
+    const fitCamera = () => {
+      camera.position.z = Math.max(2.55, span / (0.57 * camera.aspect) + 0.38);
+    };
+    fitCamera();
 
     // 3. Renderer Setup
     const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
@@ -77,12 +113,12 @@ export default function ThreeNumberCustomizer({
 
     // 4. Studio Lighting Configuration
     // Ambient light representing soft bounce
-    const ambientLight = new THREE.AmbientLight(0xff_ff_ff, 0.28);
+    const ambientLight = new THREE.AmbientLight(0xff_ff_ff, 0.55);
     scene.add(ambientLight);
 
     // Main studio key light casting shadows onto the wall
     const dirLight = new THREE.DirectionalLight(0xff_ff_ff, 1.8);
-    dirLight.position.set(4, 6, 8);
+    dirLight.position.set(3, 4, 10);
     dirLight.castShadow = true;
     dirLight.shadow.mapSize.width = 1024;
     dirLight.shadow.mapSize.height = 1024;
@@ -98,102 +134,31 @@ export default function ThreeNumberCustomizer({
     // Minimalist dark charcoal architectural wall to receive shadows and reflect the fluorescent under-glow
     const wallGeometry = new THREE.PlaneGeometry(24, 16);
     const wallMaterial = new THREE.MeshStandardMaterial({
-      color: 0x0c_0c_0e,
+      color: isSolid ? 0x9c_9a_95 : 0x20_21_24,
       metalness: 0.05,
       roughness: 0.9,
     });
     const wallMesh = new THREE.Mesh(wallGeometry, wallMaterial);
-    // Wall sits exactly at Z = -0.4 (creating a 0.45 units stand-off float gap)
-    wallMesh.position.set(0, 0, -0.4);
+    wallMesh.position.z = wallZ;
     wallMesh.receiveShadow = true;
-    scene.add(wallMesh);
-
     // Group to hold our custom numbers + stand-off studs for synchronized tilts
     const productGroup = new THREE.Group();
     productGroup.rotation.x = mouseState.current.currentRotX;
     productGroup.rotation.y = mouseState.current.currentRotY;
     scene.add(productGroup);
+    productGroup.add(wallMesh);
 
-    // Dynamic colored neon point light simulating ambient filament glow onto the back wall
-    // Placed behind the characters to cast a gorgeous ambient halo under-glow!
-    const glowLight = new THREE.PointLight(
-      new THREE.Color(hexColor),
-      isSolid ? 0 : 3.2,
-      7
-    );
-    // Sits in the air gap between number and wall
-    glowLight.position.set(0, 0, -0.2);
-    glowLight.castShadow = true;
-    glowLight.shadow.bias = -0.002;
-    glowLight.shadow.mapSize.width = 512;
-    scene.add(glowLight);
-    glowLightRef.current = glowLight;
-
-    // Group to hold the metal stud spacers
-    const spacersGroup = new THREE.Group();
-    productGroup.add(spacersGroup);
-    spacersGroupRef.current = spacersGroup;
-
+    let halo: THREE.CanvasTexture | null = null;
     // 6. Materials
     // Metallic stainless steel material for the stand-off spacers/studs
     const spacerMaterial = new THREE.MeshStandardMaterial({
       color: 0x88_88_88,
-      metalness: 0.9,
+      metalness: 0.35,
       roughness: 0.22,
     });
 
-    // 7. Render Stud Spacers based on width of digits
-    const renderSpacers = (widthSpan: number) => {
-      // Clear old spacers
-      while (spacersGroup.children.length > 0) {
-        const [child] = spacersGroup.children;
-        if (child instanceof THREE.Mesh) {
-          child.geometry.dispose();
-        }
-        spacersGroup.remove(child);
-      }
-
-      // Height of stud represents the stand-off distance (0.4 units, approx 1/2 inch)
-      const floatDistance = 0.4;
-      const spacerRadius = 0.035;
-
-      const spacerGeometry = new THREE.CylinderGeometry(
-        spacerRadius,
-        spacerRadius,
-        floatDistance,
-        12
-      );
-      // align cylinders along Z-axis
-      spacerGeometry.rotateX(Math.PI / 2);
-
-      // Place 2 or 3 studs depending on length to hold the virtual sign securely
-      const studPositions: number[] = [];
-      if (widthSpan < 1.5) {
-        studPositions.push(-0.25, 0.25);
-      } else if (widthSpan < 3) {
-        studPositions.push(-widthSpan / 2.5, widthSpan / 2.5);
-      } else {
-        studPositions.push(-widthSpan / 2.3, 0, widthSpan / 2.3);
-      }
-
-      for (const xPos of studPositions) {
-        const spacerMesh = new THREE.Mesh(spacerGeometry, spacerMaterial);
-        // Position cylinder in the float gap (Z range from -0.4 to 0)
-        spacerMesh.position.set(xPos, 0, -floatDistance / 2);
-        spacerMesh.castShadow = true;
-        spacersGroup.add(spacerMesh);
-      }
-    };
-
-    // 8. Load Font and Render Text
     const fontLoader = new FontLoader();
-
     const renderText = (fontInstance: Font) => {
-      if (textMeshRef.current) {
-        productGroup.remove(textMeshRef.current);
-        textMeshRef.current.geometry.dispose();
-      }
-
       const displayDigits = digits.trim() || "?";
 
       let sizeScale = 1;
@@ -217,16 +182,61 @@ export default function ThreeNumberCustomizer({
         size: 0.9 * sizeScale,
       });
 
-      textGeometry.center();
       textGeometry.computeBoundingBox();
-
-      // Calculate span width to position spacers dynamically
-      let textWidth = 1.5;
-      if (textGeometry.boundingBox) {
-        textWidth =
-          textGeometry.boundingBox.max.x - textGeometry.boundingBox.min.x;
+      const bounds = textGeometry.boundingBox;
+      if (!bounds) {
+        return;
+      }
+      const center = bounds.getCenter(new THREE.Vector3());
+      const rear = bounds.min.z - center.z;
+      span = bounds.max.x - bounds.min.x;
+      fitCamera();
+      textGeometry.center();
+      if (!isSolid) {
+        const widthWithGlow = span + 0.9;
+        const heightWithGlow = bounds.max.y - bounds.min.y + 0.9;
+        halo = haloTexture(
+          fontInstance.generateShapes(displayDigits, 0.9 * sizeScale),
+          center,
+          widthWithGlow,
+          heightWithGlow
+        );
+        if (halo) {
+          const light = new THREE.Mesh(
+            new THREE.PlaneGeometry(widthWithGlow, heightWithGlow),
+            new THREE.MeshBasicMaterial({
+              blending: THREE.AdditiveBlending,
+              color: hexColor,
+              depthWrite: false,
+              map: halo,
+              opacity: 0.48,
+              transparent: true,
+            })
+          );
+          light.position.z = wallZ + 0.001;
+          productGroup.add(light);
+        }
       }
 
+      if (digits.trim()) {
+        for (const { x, y, radius } of mountPoints(
+          fontInstance,
+          displayDigits,
+          0.9 * sizeScale
+        )) {
+          const pin = new THREE.CylinderGeometry(
+            radius,
+            radius,
+            rear - wallZ,
+            24
+          );
+          pin.rotateX(Math.PI / 2);
+          const spacer = new THREE.Mesh(pin, spacerMaterial);
+          spacer.position.set(x - center.x, y - center.y, (wallZ + rear) / 2);
+          spacer.castShadow = true;
+          productGroup.add(spacer);
+        }
+      }
       // Create glowing fluorescent plastic or solid/metallic material
       const isMetallic =
         isSolid && ["gold", "silver", "bronze"].includes(color);
@@ -236,7 +246,7 @@ export default function ThreeNumberCustomizer({
         emissive: isSolid
           ? new THREE.Color(0x00_00_00)
           : new THREE.Color(hexColor),
-        emissiveIntensity: isSolid ? 0 : 1.85,
+        emissiveIntensity: isSolid ? 0 : 0.45,
         metalness: isMetallic ? 0.95 : 0.1,
         roughness: isMetallic ? 0.15 : finishRoughness,
       });
@@ -244,14 +254,8 @@ export default function ThreeNumberCustomizer({
       const textMesh = new THREE.Mesh(textGeometry, textMaterial);
       textMesh.castShadow = true;
       textMesh.receiveShadow = true;
-      // Front of text aligns flush with stud top
-      textMesh.position.z = 0;
-
       productGroup.add(textMesh);
-      textMeshRef.current = textMesh;
-
-      // Render stand-off metallic studs
-      renderSpacers(textWidth);
+      redraw.current?.();
     };
 
     let disposed = false;
@@ -310,9 +314,10 @@ export default function ThreeNumberCustomizer({
         Math.min(0.4, mouseState.current.targetRotX)
       );
       mouseState.current.targetRotY = Math.max(
-        -0.8,
-        Math.min(0.8, mouseState.current.targetRotY)
+        -1.25,
+        Math.min(1.25, mouseState.current.targetRotY)
       );
+      redraw.current?.();
     };
 
     const handleMouseUp = () => {
@@ -345,9 +350,10 @@ export default function ThreeNumberCustomizer({
         Math.min(0.4, mouseState.current.targetRotX)
       );
       mouseState.current.targetRotY = Math.max(
-        -0.8,
-        Math.min(0.8, mouseState.current.targetRotY)
+        -1.25,
+        Math.min(1.25, mouseState.current.targetRotY)
       );
+      redraw.current?.();
     };
 
     container.addEventListener("mousedown", handleMouseDown);
@@ -359,40 +365,27 @@ export default function ThreeNumberCustomizer({
     container.addEventListener("touchmove", handleTouchMove, { passive: true });
     container.addEventListener("touchend", handleMouseUp);
 
-    // 10. Animation rendering loop
-    const startTime = performance.now();
-    let animationFrameId: number;
-
+    let animationFrameId = 0;
     const animate = () => {
-      animationFrameId = requestAnimationFrame(animate);
-
-      const elapsedTime = (performance.now() - startTime) / 1000;
-
-      // Kinetic hover float
-      if (!mouseState.current.isDragging) {
-        const hoverX = Math.sin(elapsedTime * 1.1) * 0.05 + 0.1;
-        const hoverY = Math.cos(elapsedTime * 0.9) * 0.1 - 0.15;
-        mouseState.current.targetRotX = hoverX;
-        mouseState.current.targetRotY = hoverY;
-      }
-
-      mouseState.current.currentRotX +=
-        (mouseState.current.targetRotX - mouseState.current.currentRotX) * 0.1;
-      mouseState.current.currentRotY +=
-        (mouseState.current.targetRotY - mouseState.current.currentRotY) * 0.1;
-
-      productGroup.rotation.x = mouseState.current.currentRotX;
-      productGroup.rotation.y = mouseState.current.currentRotY;
-
-      // Update ambient glow point light slightly in orbit to make the halo feel dynamic!
-      if (glowLightRef.current) {
-        glowLightRef.current.position.x = Math.sin(elapsedTime * 1.5) * 0.2;
-        glowLightRef.current.position.y = Math.cos(elapsedTime * 1.5) * 0.1;
-      }
-
+      animationFrameId = 0;
+      const state = mouseState.current;
+      const dx = state.targetRotX - state.currentRotX;
+      const dy = state.targetRotY - state.currentRotY;
+      const moving = Math.abs(dx) + Math.abs(dy) > 0.001;
+      const step = moving ? 0.17 : 1;
+      state.currentRotX += dx * step;
+      state.currentRotY += dy * step;
+      productGroup.rotation.set(state.currentRotX, state.currentRotY, 0);
       renderer.render(scene, camera);
+      if (moving) {
+        animationFrameId = requestAnimationFrame(animate);
+      }
     };
-
+    redraw.current = () => {
+      if (!animationFrameId && !disposed) {
+        animationFrameId = requestAnimationFrame(animate);
+      }
+    };
     animate();
 
     const handleResize = () => {
@@ -403,8 +396,10 @@ export default function ThreeNumberCustomizer({
       const h = mountRef.current.clientHeight || 400;
 
       camera.aspect = w / h;
+      fitCamera();
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
+      redraw.current?.();
     };
 
     window.addEventListener("resize", handleResize);
@@ -434,8 +429,8 @@ export default function ThreeNumberCustomizer({
           }
         }
       });
-      wallGeometry.dispose();
-      wallMaterial.dispose();
+      halo?.dispose();
+      dirLight.shadow.dispose();
 
       if (container.contains(renderer.domElement)) {
         renderer.domElement.remove();
@@ -447,25 +442,33 @@ export default function ThreeNumberCustomizer({
   return (
     <div className="relative w-full h-[400px] bg-neutral-950/40 backdrop-blur-sm rounded-3xl border border-white/5 overflow-hidden flex items-center justify-center cursor-grab active:cursor-grabbing group">
       {/* Three.js canvas hook */}
-      <div ref={mountRef} className="absolute inset-0 w-full h-full" />
+      <div
+        ref={mountRef}
+        className="absolute inset-0 w-full h-full touch-pan-y"
+      />
 
-      {/* Tilt Instructions overlay */}
-      <div className="absolute bottom-4 left-0 right-0 flex justify-center pointer-events-none select-none">
-        <span className="text-[10px] uppercase font-bold tracking-widest text-neutral-500 bg-neutral-900/60 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/5 transition-opacity duration-300 group-hover:opacity-100 opacity-60">
-          Drag to View Floating Stud Spacers
-        </span>
+      <div className="absolute inset-x-0 bottom-4 flex justify-center gap-1">
+        {(
+          [
+            ["Front", 0],
+            ["Angle", -0.6],
+            ["Side", -1.23],
+          ] as const
+        ).map(([title, angle]) => (
+          <button
+            key={title}
+            type="button"
+            onClick={() => {
+              mouseState.current.targetRotX = 0;
+              mouseState.current.targetRotY = angle;
+              redraw.current?.();
+            }}
+            className="rounded-lg bg-neutral-950/85 px-4 py-2 text-xs font-medium text-white hover:bg-neutral-700 focus-visible:outline-white"
+          >
+            {title}
+          </button>
+        ))}
       </div>
-
-      {/* Decorative ambient color leaks */}
-      <div
-        className="absolute -top-16 -right-16 w-36 h-36 rounded-full blur-[100px] opacity-20 pointer-events-none transition-colors duration-500"
-        style={{ backgroundColor: hexColor }}
-      />
-      <div
-        className="absolute -bottom-16 -left-16 w-36 h-36 rounded-full blur-[100px] opacity-10 pointer-events-none transition-colors duration-500"
-        style={{ backgroundColor: hexColor }}
-      />
-
       {/* Loading overlay */}
       {isLoadingFont && (
         <div className="absolute inset-0 bg-neutral-950/80 backdrop-blur-md flex flex-col items-center justify-center gap-3 transition-opacity">
@@ -474,7 +477,7 @@ export default function ThreeNumberCustomizer({
             style={{ borderTopColor: hexColor }}
           />
           <p className="text-xs font-semibold tracking-wider text-neutral-400 animate-pulse">
-            Configuring 3D Filament...
+            Loading preview…
           </p>
         </div>
       )}

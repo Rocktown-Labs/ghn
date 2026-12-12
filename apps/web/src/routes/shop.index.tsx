@@ -297,10 +297,6 @@ const ShopComponent = () => {
                     }}
                   />
 
-                  {/* Spacer rods representation in CSS */}
-                  <div className="absolute top-12 left-12 w-1.5 h-16 bg-neutral-800 rounded shadow-md transform rotate-12" />
-                  <div className="absolute bottom-12 right-12 w-1.5 h-16 bg-neutral-800 rounded shadow-md transform rotate-12" />
-
                   {/* Floating Number Body */}
                   <div className="relative transform hover:translate-y-[-4px] hover:translate-x-[2px] transition-transform duration-300">
                     <span
@@ -320,10 +316,6 @@ const ShopComponent = () => {
                       {char}
                     </span>
                   </div>
-
-                  <span className="absolute bottom-2 right-3 text-[11px] font-mono text-neutral-600 uppercase">
-                    1/2" Stand-off
-                  </span>
                 </Link>
 
                 {/* PRODUCT TITLE */}
