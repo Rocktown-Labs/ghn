@@ -1,22 +1,17 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { env } from "@ghn/env/web";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import {
-  Sparkles,
   Layers,
   Maximize2,
   Type,
   ShoppingCart,
   Flame,
-  Sun,
-  CloudRain,
   Hash,
-  Wrench,
-  ChevronRight,
-  ShieldCheck,
 } from "lucide-react";
 import * as React from "react";
 import { toast } from "sonner";
 
-import ThreeNumberCustomizer from "../components/ThreeNumberCustomizer";
+import ThreeNumberCustomizer from "../components/three-number-customizer";
 import type { ColorId, SizeId, FontId, SolidColorId } from "../lib/store";
 import {
   useCart,
@@ -33,11 +28,7 @@ import {
   SOLID_SIZE_OPTIONS,
 } from "../lib/store";
 
-export const Route = createFileRoute("/")({
-  component: HomeComponent,
-});
-
-function HomeComponent() {
+const HomeComponent = () => {
   const { addToCart } = useCart();
 
   // SSR Protection
@@ -74,14 +65,14 @@ function HomeComponent() {
     cat: "Glow" | "Solids" | "Mattes" | "Metallics"
   ) => {
     setActiveCategory(cat);
-    const defaultColor =
-      cat === "Glow"
-        ? "green"
-        : cat === "Solids"
-          ? "white"
-          : cat === "Mattes"
-            ? "matteBlack"
-            : "gold";
+    const defaultColor = (
+      {
+        Glow: "green",
+        Mattes: "matteBlack",
+        Metallics: "gold",
+        Solids: "white",
+      } as const
+    )[cat];
     setActiveColor(defaultColor);
   };
 
@@ -137,27 +128,12 @@ function HomeComponent() {
 
       {/* HERO SECTION */}
       <section className="relative max-w-7xl mx-auto px-6 pt-8 md:pt-16 text-center select-none">
-        <div className="inline-flex items-center space-x-2 bg-neutral-900 border border-neutral-800 px-4 py-2 rounded-full mb-6">
-          <Sparkles className="h-4 w-4 text-amber-400" />
-          <span className="text-xs font-bold tracking-widest text-neutral-400 uppercase">
-            3D Printed Architectural Signage
-          </span>
-        </div>
-        <h1 className="text-4xl md:text-6xl font-black tracking-tight leading-none mb-6">
-          PREMIUM FLOATING NUMBERS <br />
-          <span
-            className="text-neutral-500 transition-colors duration-1000 uppercase"
-            style={{ color: activeHex }}
-          >
-            WITH A PASSIVE HALO GLOW
-          </span>
+        <h1 className="text-4xl md:text-5xl font-semibold tracking-tight mb-4">
+          Design your house numbers
         </h1>
-        <p className="text-neutral-400 max-w-2xl mx-auto text-sm tracking-wide leading-relaxed mb-12">
-          Design custom address signs floated 1/2" off your wall on concealed
-          stainless steel studs. Crafted from weather-proof, self-charging
-          polymers that absorb daytime UV rays to cast an intense neon
-          under-glow at night—with zero wires, solar panels, or electricity
-          bills.
+        <p className="text-neutral-300 max-w-xl mx-auto leading-relaxed mb-8">
+          Enter up to five numbers or letters. Try a finish, then drag the
+          preview to see the spacing from the wall.
         </p>
       </section>
 
@@ -165,21 +141,6 @@ function HomeComponent() {
       <section className="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* LEFT COLUMN: 3D WebGL Spacers Showroom */}
         <div className="lg:col-span-7 flex flex-col gap-4">
-          <div className="flex justify-between items-center px-2">
-            <div className="flex items-center space-x-2">
-              <span className="text-xs uppercase font-extrabold tracking-wider text-neutral-400">
-                Studio Viewport
-              </span>
-              <span
-                className="h-2 w-2 rounded-full animate-ping"
-                style={{ backgroundColor: activeHex }}
-              />
-            </div>
-            <span className="text-xs font-mono text-neutral-500">
-              Interactive Hardware View
-            </span>
-          </div>
-
           {mounted ? (
             <ThreeNumberCustomizer
               digits={digits}
@@ -196,35 +157,24 @@ function HomeComponent() {
             </div>
           )}
 
-          <div className="bg-neutral-900/40 border border-neutral-900 rounded-2xl p-4 text-xs text-neutral-400 leading-relaxed">
-            <strong className="text-white block mb-1">
-              💡 Float Mount Interactive Preview
-            </strong>
-            Drag or swipe the 3D model to orbit behind the characters. Inspect
-            the metal cylinder stand-off spacers that suspend the fluorescent
-            bodies off the installation wall for clean architectural drop
-            shadows.
-          </div>
+          <p className="text-neutral-400 text-sm">
+            Preview only. Color and glow vary with lighting.
+          </p>
+          <Link
+            to="/shop"
+            className="text-[#A1FFAC] underline underline-offset-4"
+          >
+            Shop individual numbers and letters →
+          </Link>
         </div>
-
         {/* RIGHT COLUMN: Configuration Control Board */}
         <div className="lg:col-span-5 bg-neutral-900/50 backdrop-blur-xl border border-neutral-900 rounded-3xl p-6 shadow-2xl space-y-8">
-          {/* Section Header */}
-          <div className="border-b border-neutral-800 pb-4 select-none">
-            <h2 className="text-lg font-black uppercase text-white tracking-wide">
-              Configure Your Address Sign
-            </h2>
-            <p className="text-[10px] text-neutral-500 font-bold uppercase tracking-wider mt-1">
-              Customize size, color, finish, and typeface in real time
-            </p>
-          </div>
-
           {/* FINISH STYLE SELECTOR */}
           <div className="space-y-3">
-            <label className="text-xs uppercase font-extrabold tracking-widest text-neutral-400 flex items-center gap-1.5 select-none">
+            <div className="text-xs uppercase font-extrabold tracking-widest text-neutral-400 flex items-center gap-1.5 select-none">
               <Layers className="h-3.5 w-3.5" />
               Finish Style
-            </label>
+            </div>
             <div className="grid grid-cols-4 gap-1 bg-neutral-950 p-1 rounded-xl border border-neutral-800 select-none">
               {(["Glow", "Solids", "Mattes", "Metallics"] as const).map(
                 (cat) => (
@@ -232,19 +182,22 @@ function HomeComponent() {
                     key={cat}
                     type="button"
                     onClick={() => handleCategoryChange(cat)}
-                    className={`py-2 px-1 rounded-lg text-center font-black text-[9px] uppercase tracking-wider transition-all cursor-pointer ${
+                    className={`py-2 px-1 rounded-lg text-center font-black text-[11px] uppercase tracking-wider transition-all cursor-pointer ${
                       activeCategory === cat
                         ? "bg-neutral-800 text-white shadow-md border-white/5"
-                        : "text-neutral-500 hover:text-neutral-300"
+                        : "text-neutral-400 hover:text-neutral-300"
                     }`}
                   >
-                    {cat === "Glow"
-                      ? "UV Glow"
-                      : cat === "Solids"
-                        ? "Basic Solid"
-                        : cat === "Mattes"
-                          ? "Matte Finish"
-                          : "Metallic Silk"}
+                    {
+                      (
+                        {
+                          Glow: "UV Glow",
+                          Mattes: "Matte Finish",
+                          Metallics: "Metallic Silk",
+                          Solids: "Basic Solid",
+                        } as const
+                      )[cat]
+                    }
                   </button>
                 )
               )}
@@ -254,28 +207,29 @@ function HomeComponent() {
           {/* 1. DIGITS ALPHANUMERIC INPUT */}
           <div className="space-y-3">
             <div className="flex justify-between items-center">
-              <label className="text-xs uppercase font-extrabold tracking-widest text-neutral-400 flex items-center gap-1.5 select-none">
+              <div className="text-xs uppercase font-extrabold tracking-widest text-neutral-400 flex items-center gap-1.5 select-none">
                 <Hash className="h-3.5 w-3.5" />
                 Address Numbers & Letters
-              </label>
-              <span className="text-[10px] font-bold text-neutral-500 tracking-wider">
+              </div>
+              <span className="text-[10px] font-bold text-neutral-400 tracking-wider">
                 {digits.length}/5 Characters
               </span>
             </div>
 
             <div className="relative">
               <input
+                aria-label="Address characters"
                 type="text"
                 maxLength={5}
                 value={digits}
                 onChange={(e) => {
-                  const val = e.target.value.replaceAll(/[^A-Za-z0-9]/g, "");
-                  setDigits(val);
+                  const val = e.target.value.replaceAll(/[^A-Za-z0-9]/gu, "");
+                  setDigits(val.toUpperCase());
                 }}
                 placeholder="e.g. 102A"
                 className="w-full bg-neutral-950 border border-neutral-800 text-white font-extrabold text-2xl px-4 py-4 rounded-xl focus:outline-none focus:ring-1 focus:ring-white transition-all tracking-widest text-center uppercase shadow-inner"
               />
-              <p className="text-[10px] text-neutral-500 mt-2 leading-relaxed">
+              <p className="text-[10px] text-neutral-400 mt-2 leading-relaxed">
                 Enter your custom address combination (numbers and letters
                 supported, e.g. 42, 102B, or SHED). Spacers scale dynamically to
                 hold the characters perfectly.
@@ -285,10 +239,10 @@ function HomeComponent() {
 
           {/* 2. COLOR PICKER */}
           <div className="space-y-3">
-            <label className="text-xs uppercase font-extrabold tracking-widest text-neutral-400 flex items-center gap-1.5 select-none">
+            <div className="text-xs uppercase font-extrabold tracking-widest text-neutral-400 flex items-center gap-1.5 select-none">
               <Flame className="h-3.5 w-3.5" />
               Color Finish
-            </label>
+            </div>
 
             <div className="grid grid-cols-5 gap-3">
               {(activeCategory === "Glow"
@@ -325,7 +279,7 @@ function HomeComponent() {
                       className={`text-[8px] font-bold text-center tracking-tighter truncate w-full ${
                         isSelected
                           ? "text-white"
-                          : "text-neutral-500 group-hover:text-neutral-400"
+                          : "text-neutral-400 group-hover:text-neutral-400"
                       }`}
                       title={c.name}
                     >
@@ -341,10 +295,10 @@ function HomeComponent() {
 
           {/* 3. SIZE PICKER */}
           <div className="space-y-3">
-            <label className="text-xs uppercase font-extrabold tracking-widest text-neutral-400 flex items-center gap-1.5 select-none">
+            <div className="text-xs uppercase font-extrabold tracking-widest text-neutral-400 flex items-center gap-1.5 select-none">
               <Maximize2 className="h-3.5 w-3.5" />
               Dimensions & Sizing
-            </label>
+            </div>
             <div className="grid grid-cols-3 gap-2">
               {(isSolid ? SOLID_SIZE_OPTIONS : SIZE_OPTIONS).map((s) => {
                 const isSelected = activeSize === s.id;
@@ -355,7 +309,7 @@ function HomeComponent() {
                     className={`p-3.5 rounded-xl border text-left flex flex-col justify-between transition-all duration-200 cursor-pointer ${
                       isSelected
                         ? "bg-neutral-800 text-white border-white shadow-[0_0_15px_rgba(255,255,255,0.05)]"
-                        : "bg-neutral-950 text-neutral-500 border-neutral-800 hover:bg-neutral-900 hover:text-neutral-300"
+                        : "bg-neutral-950 text-neutral-400 border-neutral-800 hover:bg-neutral-900 hover:text-neutral-300"
                     }`}
                   >
                     <span className="text-[10px] font-extrabold tracking-widest uppercase block mb-1">
@@ -375,10 +329,10 @@ function HomeComponent() {
 
           {/* 4. TYPEFACE PICKER */}
           <div className="space-y-3">
-            <label className="text-xs uppercase font-extrabold tracking-widest text-neutral-400 flex items-center gap-1.5 select-none">
+            <div className="text-xs uppercase font-extrabold tracking-widest text-neutral-400 flex items-center gap-1.5 select-none">
               <Type className="h-3.5 w-3.5" />
-              Bespoke Typeface
-            </label>
+              Typeface
+            </div>
             <div className="grid grid-cols-2 gap-2">
               {FONT_OPTIONS.map((f) => {
                 const isSelected = activeFont === f.id;
@@ -389,13 +343,13 @@ function HomeComponent() {
                     className={`p-3 rounded-xl border text-left transition-all duration-200 cursor-pointer ${
                       isSelected
                         ? "bg-neutral-800 text-white border-white shadow-[0_0_15px_rgba(255,255,255,0.05)]"
-                        : "bg-neutral-950 text-neutral-500 border-neutral-800 hover:bg-neutral-900 hover:text-neutral-300"
+                        : "bg-neutral-950 text-neutral-400 border-neutral-800 hover:bg-neutral-900 hover:text-neutral-300"
                     }`}
                   >
                     <span className="text-xs font-extrabold block mb-0.5">
                       {f.name}
                     </span>
-                    <span className="text-[9px] font-bold text-neutral-500 tracking-wider">
+                    <span className="text-[11px] font-bold text-neutral-400 tracking-wider">
                       {f.desc}
                     </span>
                   </button>
@@ -410,7 +364,7 @@ function HomeComponent() {
           <div className="space-y-4">
             <div className="flex justify-between items-center bg-neutral-950 p-4 rounded-xl border border-neutral-800">
               <div>
-                <span className="text-[10px] font-extrabold uppercase text-neutral-500 tracking-widest block mb-0.5 select-none">
+                <span className="text-[10px] font-extrabold uppercase text-neutral-400 tracking-widest block mb-0.5 select-none">
                   Est. Custom Bundle Price
                 </span>
                 <span className="text-xs text-neutral-400">
@@ -438,193 +392,18 @@ function HomeComponent() {
           </div>
         </div>
       </section>
-
-      {/* CATALOG PORTFOLIO SECTIONS (EXPANDED TO MATCH MODERN HOUSE NUMBERS) */}
-      <section className="max-w-7xl mx-auto px-6 mt-32 space-y-12">
-        <div className="text-center max-w-xl mx-auto select-none">
-          <h2 className="text-2xl md:text-3xl font-black tracking-tight uppercase mb-4">
-            Architectural Address Catalog
-          </h2>
-          <p className="text-xs md:text-sm text-neutral-400 leading-relaxed">
-            Choose the perfect layout for your home exterior. Every order is
-            custom-built, hand-finished, and shipped with complete floating
-            installation kits.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {[
-            {
-              desc: 'Suspended 1/2" off the wall on concealed studs and spacers. Clean, modern styling meets self-charging neon glow. Customized instantly in our 3D studio.',
-              link: "/shop",
-              price: "$9.99",
-              tag: "Flagship",
-              title: "Floating Numbers & Letters",
-            },
-            {
-              desc: "Vibrant fluorescent address combinations mounted against dark architectural back-sheets. Perfect for gates, fences, and compact entry columns.",
-              link: "#",
-              price: "From $48.00",
-              tag: "Coming Soon",
-              title: "Address Plaques",
-            },
-            {
-              desc: "High-contrast fluorescent vinyl decals for mailboxes, doors, and curb stencils. Precision laser-cut to match our bespoke typefaces.",
-              link: "#",
-              price: "From $12.00",
-              tag: "Coming Soon",
-              title: "Premium Mailbox Decils",
-            },
-          ].map((prod, idx) => (
-            <div
-              key={idx}
-              className="bg-neutral-900/20 border border-neutral-900 rounded-3xl p-6 flex flex-col justify-between space-y-6 relative overflow-hidden group"
-            >
-              <span className="absolute top-4 right-4 bg-neutral-950 border border-neutral-800 text-[8px] font-extrabold uppercase px-2 py-0.5 rounded-full text-neutral-400">
-                {prod.tag}
-              </span>
-              <div className="space-y-3">
-                <span className="text-[10px] font-extrabold tracking-widest text-neutral-500 uppercase font-mono block">
-                  Category 0{idx + 1}
-                </span>
-                <h3 className="text-base font-extrabold uppercase text-white group-hover:text-primary transition-colors">
-                  {prod.title}
-                </h3>
-                <p className="text-xs leading-relaxed text-neutral-400">
-                  {prod.desc}
-                </p>
-              </div>
-              <div className="flex justify-between items-center border-t border-neutral-900/80 pt-4">
-                <span className="text-sm font-black text-white font-mono">
-                  {prod.price}
-                </span>
-                {prod.tag === "Flagship" ? (
-                  <Link
-                    to={prod.link}
-                    className="inline-flex items-center gap-1 text-[10px] uppercase font-bold text-neutral-400 hover:text-white transition-colors"
-                  >
-                    Explore Shop <ChevronRight className="h-3 w-3" />
-                  </Link>
-                ) : (
-                  <span className="text-[9px] uppercase font-bold text-neutral-600">
-                    Locked
-                  </span>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* SPECIFICATIONS GRID */}
-      <section className="max-w-7xl mx-auto px-6 mt-32 space-y-16">
-        <div className="text-center max-w-xl mx-auto select-none">
-          <h2 className="text-2xl md:text-3xl font-black tracking-tight uppercase mb-4">
-            Physical Specifications
-          </h2>
-          <p className="text-xs md:text-sm text-neutral-400 leading-relaxed">
-            Every custom print is individually sliced, printed on
-            state-of-the-art machines, packaged with professional concealed
-            floating hardware, and hand-inspected before dispatch.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {[
-            {
-              desc: "Specialized UV-active photopolymers absorb ambient daylight (even on overcast days) and project a steady self-illuminating under-glow halo through the dark hours.",
-              icon: Sun,
-              title: "Passive UV Charging",
-            },
-            {
-              desc: "Crafted from industrial-grade, UV-stabilized polymers. They do not warp in intense summer heat (up to 176°F) or crack in sub-zero winter freezes.",
-              icon: CloudRain,
-              title: "Weather-Proof PETG Core",
-            },
-            {
-              desc: "Rear stainless steel studs and cylindrical spacers suspend each character 1/2 inch off your wall, casting elegant architectural drop shadows with no visible screw heads or backing plates.",
-              icon: Layers,
-              title: "Concealed Float Spacers",
-            },
-            {
-              desc: "No measurements or guesswork. Tape the custom-printed full-scale template to your brick, wood, or stucco wall, drill through the crosshairs, and slide the studs in.",
-              icon: Wrench,
-              title: "Full-Scale Alignment Guide",
-            },
-          ].map((item, idx) => (
-            <div
-              key={idx}
-              className="bg-neutral-900/30 border border-neutral-900/70 p-6 rounded-2xl space-y-4"
-            >
-              <div className="w-10 h-10 rounded-xl bg-neutral-900 flex items-center justify-center">
-                <item.icon className="h-5 w-5 text-neutral-300" />
-              </div>
-              <h3 className="font-extrabold text-sm uppercase tracking-wider text-white">
-                {item.title}
-              </h3>
-              <p className="text-[11px] leading-relaxed text-neutral-400">
-                {item.desc}
-              </p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* SECURE CHECKOUT ASSURANCES & WORKFLOW */}
-      <section className="max-w-4xl mx-auto px-6 mt-32 bg-neutral-900/20 border border-neutral-900 rounded-3xl p-8 space-y-8">
-        <div className="flex items-center gap-3">
-          <ShieldCheck className="h-7 w-7 text-emerald-400 shrink-0" />
-          <div>
-            <h3 className="font-extrabold text-sm uppercase text-white tracking-wide">
-              Crafted to Order, Delivered to Your Door
-            </h3>
-            <p className="text-[9px] text-neutral-500 font-bold uppercase tracking-widest mt-0.5">
-              How we build and ship your custom architectural address sign
-            </p>
-          </div>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-center md:text-left">
-          <div className="space-y-2">
-            <span className="text-2xl font-black text-neutral-600 font-mono">
-              01.
-            </span>
-            <h4 className="font-extrabold text-xs uppercase text-white tracking-widest">
-              3D Print Optimization
-            </h4>
-            <p className="text-[11px] leading-relaxed text-neutral-400">
-              Every order compiles instantly into precision instructions for our
-              local print farm, optimizing wall thickness and structural density
-              for outdoor longevity.
-            </p>
-          </div>
-          <div className="space-y-2">
-            <span className="text-2xl font-black text-neutral-600 font-mono">
-              02.
-            </span>
-            <h4 className="font-extrabold text-xs uppercase text-white tracking-widest">
-              Hardware Stud Threading
-            </h4>
-            <p className="text-[11px] leading-relaxed text-neutral-400">
-              We tap the rear of each printed character to accept heavy-duty
-              stainless steel studs, package them with matching stand-offs, and
-              align them onto your full-scale paper layout.
-            </p>
-          </div>
-          <div className="space-y-2">
-            <span className="text-2xl font-black text-neutral-600 font-mono">
-              03.
-            </span>
-            <h4 className="font-extrabold text-xs uppercase text-white tracking-widest">
-              Fast Tracked Delivery
-            </h4>
-            <p className="text-[11px] leading-relaxed text-neutral-400">
-              Your custom address package is securely boxed and shipped via
-              tracked carrier, with delivery status updates sent straight to
-              your inbox.
-            </p>
-          </div>
-        </div>
-      </section>
     </div>
   );
-}
+};
+
+export const Route = createFileRoute("/")({
+  beforeLoad: async () => {
+    const launch = await fetch(`${env.VITE_SERVER_URL}/api/launch`)
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null);
+    if (launch?.bundles === false) {
+      throw redirect({ to: "/shop" });
+    }
+  },
+  component: HomeComponent,
+});

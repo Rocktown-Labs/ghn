@@ -1,13 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import {
-  Sparkles,
-  Flame,
-  Maximize2,
-  ShoppingCart,
-  Type,
-  ArrowRight,
-  Layers,
-} from "lucide-react";
+import { Flame, Maximize2, ShoppingCart, Type, Layers } from "lucide-react";
 import * as React from "react";
 import { toast } from "sonner";
 
@@ -26,42 +18,38 @@ import {
   SOLID_SIZE_OPTIONS,
 } from "../lib/store";
 
-export const Route = createFileRoute("/shop/")({
-  component: ShopComponent,
-});
+const numbers = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
+const letters = [
+  "A",
+  "B",
+  "C",
+  "D",
+  "E",
+  "F",
+  "G",
+  "H",
+  "I",
+  "J",
+  "K",
+  "L",
+  "M",
+  "N",
+  "O",
+  "P",
+  "Q",
+  "R",
+  "S",
+  "T",
+  "U",
+  "V",
+  "W",
+  "X",
+  "Y",
+  "Z",
+];
 
-function ShopComponent() {
+const ShopComponent = () => {
   const { addToCart } = useCart();
-
-  const numbers = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
-  const letters = [
-    "A",
-    "B",
-    "C",
-    "D",
-    "E",
-    "F",
-    "G",
-    "H",
-    "I",
-    "J",
-    "K",
-    "L",
-    "M",
-    "N",
-    "O",
-    "P",
-    "Q",
-    "R",
-    "S",
-    "T",
-    "U",
-    "V",
-    "W",
-    "X",
-    "Y",
-    "Z",
-  ];
 
   const [globalCategory, setGlobalCategory] = React.useState<
     "Glow" | "Solids" | "Mattes" | "Metallics"
@@ -182,7 +170,7 @@ function ShopComponent() {
         : SOLID_HEX_COLORS[config.color as SolidColorId] ||
           SOLID_HEX_COLORS.white;
 
-    const isLetter = /^[A-Z]$/.test(char);
+    const isLetter = /^[A-Z]$/u.test(char);
 
     toast.success(
       `Added ${isLetter ? "Letter" : "Number"} "${char}" to your cart!`,
@@ -199,52 +187,48 @@ function ShopComponent() {
     <div className="min-h-screen bg-neutral-950 text-white pb-24 px-6 pt-12">
       {/* HEADER SECTION */}
       <section className="max-w-7xl mx-auto text-center mb-16 select-none flex flex-col items-center">
-        <div className="inline-flex items-center space-x-2 bg-neutral-900 border border-neutral-800 px-4 py-2 rounded-full mb-6">
-          <Sparkles className="h-4 w-4 text-amber-400" />
-          <span className="text-xs font-bold tracking-widest text-neutral-400 uppercase">
-            Bespoke Shop Directory
-          </span>
-        </div>
-        <h1 className="text-3xl md:text-5xl font-black tracking-tight leading-none mb-4 uppercase">
-          Bespoke Floating Catalog
+        <h1 className="text-4xl md:text-5xl font-semibold tracking-tight mb-4">
+          Individual numbers and letters
         </h1>
-        <p className="text-neutral-400 max-w-xl mx-auto text-xs md:text-sm tracking-wide leading-relaxed mb-8">
-          Order individual floating numbers and letters. Select custom sizing,
-          typeface, and finishes including fluorescent glowing neon, basic
-          solids, matte finishes, and metallic silks. All items include premium
-          stand-offs and drilling templates.
+        <p className="text-neutral-300 max-w-xl mx-auto leading-relaxed mb-8">
+          Choose a finish for the collection or customize each character
+          separately.
         </p>
 
         {/* Global Finish Filter Selector */}
         <div className="flex flex-col gap-4 items-center">
-          <div className="inline-flex bg-neutral-900 border border-neutral-800 p-1 rounded-xl text-[9px] font-black uppercase tracking-wider gap-1 select-none">
+          <div className="inline-flex bg-neutral-900 border border-neutral-800 p-1 rounded-xl text-[11px] font-black uppercase tracking-wider gap-1 select-none">
             {(["Glow", "Solids", "Mattes", "Metallics"] as const).map((cat) => (
               <button
                 key={cat}
                 type="button"
                 onClick={() => {
                   setGlobalCategory(cat);
-                  setSelections({}); // Reset custom selections to sync all cards with the new global preview filter
+                  // Reset custom selections to sync all cards with the new global preview filter
+                  setSelections({});
                 }}
                 className={`py-2 px-4 rounded-lg text-center transition-all cursor-pointer ${
                   globalCategory === cat
                     ? "bg-neutral-800 text-white shadow-md border-white/5"
-                    : "text-neutral-500 hover:text-neutral-300"
+                    : "text-neutral-400 hover:text-neutral-300"
                 }`}
               >
-                {cat === "Glow"
-                  ? "UV Glow Finish"
-                  : cat === "Solids"
-                    ? "Basic Solids"
-                    : cat === "Mattes"
-                      ? "Matte Finish"
-                      : "Metallic Silk"}
+                {
+                  (
+                    {
+                      Glow: "UV Glow Finish",
+                      Mattes: "Matte Finish",
+                      Metallics: "Metallic Silk",
+                      Solids: "Basic Solids",
+                    } as const
+                  )[cat]
+                }
               </button>
             ))}
           </div>
 
           {/* Character Sub-Filter Selector */}
-          <div className="inline-flex bg-neutral-900 border border-neutral-800 p-1 rounded-xl text-[9px] font-black uppercase tracking-wider gap-1 select-none">
+          <div className="inline-flex bg-neutral-900 border border-neutral-800 p-1 rounded-xl text-[11px] font-black uppercase tracking-wider gap-1 select-none">
             {(["all", "numbers", "letters"] as const).map((filter) => (
               <button
                 key={filter}
@@ -253,14 +237,16 @@ function ShopComponent() {
                 className={`py-1.5 px-4 rounded-lg text-center transition-all cursor-pointer ${
                   activeCharFilter === filter
                     ? "bg-neutral-800 text-white shadow-md border-white/5"
-                    : "text-neutral-500 hover:text-neutral-300"
+                    : "text-neutral-400 hover:text-neutral-300"
                 }`}
               >
-                {filter === "all"
-                  ? "Show All"
-                  : filter === "numbers"
-                    ? "Numbers 0-9"
-                    : "Letters A-Z"}
+                {
+                  {
+                    all: "Show All",
+                    letters: "Letters A-Z",
+                    numbers: "Numbers 0-9",
+                  }[filter]
+                }
               </button>
             ))}
           </div>
@@ -271,7 +257,7 @@ function ShopComponent() {
       <section className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
         {filteredChars.map((char) => {
           const config = getCardConfig(char);
-          const isLetter = /^[A-Z]$/.test(char);
+          const isLetter = /^[A-Z]$/u.test(char);
 
           const activeHex =
             config.line === "ghn"
@@ -322,12 +308,12 @@ function ShopComponent() {
                       style={
                         {
                           color: activeHex,
-                          fontFamily:
-                            config.font === "modern"
-                              ? "sans-serif"
-                              : config.font === "serif"
-                                ? "serif"
-                                : "monospace",
+                          fontFamily: {
+                            modern: "sans-serif",
+                            script: "cursive",
+                            serif: "serif",
+                            stencil: "monospace",
+                          }[config.font],
                         } as React.CSSProperties
                       }
                     >
@@ -335,7 +321,7 @@ function ShopComponent() {
                     </span>
                   </div>
 
-                  <span className="absolute bottom-2 right-3 text-[9px] font-mono text-neutral-600 uppercase">
+                  <span className="absolute bottom-2 right-3 text-[11px] font-mono text-neutral-600 uppercase">
                     1/2" Stand-off
                   </span>
                 </Link>
@@ -356,7 +342,7 @@ function ShopComponent() {
                     >
                       {isLetter ? "Letter" : "Number"} {char}
                     </Link>
-                    <span className="text-[9px] text-neutral-500 font-bold uppercase tracking-wider block mt-0.5 select-none">
+                    <span className="text-[11px] text-neutral-400 font-bold uppercase tracking-wider block mt-0.5 select-none">
                       Floating stud mount
                     </span>
                   </div>
@@ -367,7 +353,7 @@ function ShopComponent() {
 
                 {/* CARD CONTROLS: STYLE / FINISH TYPE */}
                 <div className="space-y-2 mb-3.5">
-                  <span className="text-[9px] font-extrabold uppercase tracking-widest text-neutral-500 flex items-center gap-1 select-none">
+                  <span className="text-[11px] font-extrabold uppercase tracking-widest text-neutral-400 flex items-center gap-1 select-none">
                     <Layers className="h-3 w-3" /> Finish Style
                   </span>
                   <div className="grid grid-cols-4 gap-1 bg-neutral-950 p-0.5 rounded-lg border border-neutral-800">
@@ -379,14 +365,14 @@ function ShopComponent() {
                             key={cat}
                             type="button"
                             onClick={() => {
-                              const defaultColor =
-                                cat === "Glow"
-                                  ? "green"
-                                  : cat === "Solids"
-                                    ? "white"
-                                    : cat === "Mattes"
-                                      ? "matteBlack"
-                                      : "gold";
+                              const defaultColor = (
+                                {
+                                  Glow: "green",
+                                  Mattes: "matteBlack",
+                                  Metallics: "gold",
+                                  Solids: "white",
+                                } as const
+                              )[cat];
                               updateCardConfig(char, {
                                 category: cat,
                                 color: defaultColor,
@@ -396,16 +382,19 @@ function ShopComponent() {
                             className={`py-1 text-[8px] font-bold uppercase tracking-wider rounded-md transition-all cursor-pointer ${
                               isSelected
                                 ? "bg-neutral-800 text-white shadow-sm"
-                                : "text-neutral-500 hover:text-neutral-300"
+                                : "text-neutral-400 hover:text-neutral-300"
                             }`}
                           >
-                            {cat === "Glow"
-                              ? "Glow"
-                              : cat === "Solids"
-                                ? "Solid"
-                                : cat === "Mattes"
-                                  ? "Matte"
-                                  : "Metal"}
+                            {
+                              (
+                                {
+                                  Glow: "Glow",
+                                  Mattes: "Matte",
+                                  Metallics: "Metal",
+                                  Solids: "Solid",
+                                } as const
+                              )[cat]
+                            }
                           </button>
                         );
                       }
@@ -415,7 +404,7 @@ function ShopComponent() {
 
                 {/* CARD CONTROLS: COLOR */}
                 <div className="space-y-2 mb-3.5">
-                  <span className="text-[9px] font-extrabold uppercase tracking-widest text-neutral-500 flex items-center gap-1 select-none">
+                  <span className="text-[11px] font-extrabold uppercase tracking-widest text-neutral-400 flex items-center gap-1 select-none">
                     <Flame className="h-3 w-3" /> Color Finish
                   </span>
                   <div className="flex flex-wrap gap-1.5 min-h-[24px]">
@@ -426,6 +415,7 @@ function ShopComponent() {
                         )
                     ).map((c) => (
                       <button
+                        aria-label={c.name}
                         key={c.id}
                         onClick={() => updateCardConfig(char, { color: c.id })}
                         className={`w-5 h-5 rounded-full border transition-all cursor-pointer ${
@@ -447,7 +437,7 @@ function ShopComponent() {
 
                 {/* CARD CONTROLS: SIZE */}
                 <div className="space-y-2 mb-3.5">
-                  <span className="text-[9px] font-extrabold uppercase tracking-widest text-neutral-500 flex items-center gap-1 select-none">
+                  <span className="text-[11px] font-extrabold uppercase tracking-widest text-neutral-400 flex items-center gap-1 select-none">
                     <Maximize2 className="h-3 w-3" /> Sizing
                   </span>
                   <div className="grid grid-cols-3 gap-1 bg-neutral-950 p-0.5 rounded-lg border border-neutral-800">
@@ -460,10 +450,10 @@ function ShopComponent() {
                         onClick={() =>
                           updateCardConfig(char, { size: s.id as SizeId })
                         }
-                        className={`py-1.5 text-[9px] font-bold uppercase tracking-wider rounded-md transition-all cursor-pointer ${
+                        className={`py-1.5 text-[11px] font-bold uppercase tracking-wider rounded-md transition-all cursor-pointer ${
                           config.size === s.id
                             ? "bg-neutral-800 text-white"
-                            : "text-neutral-500 hover:text-neutral-300"
+                            : "text-neutral-400 hover:text-neutral-300"
                         }`}
                       >
                         {s.name[0]}
@@ -474,7 +464,7 @@ function ShopComponent() {
 
                 {/* CARD CONTROLS: TYPEFACE */}
                 <div className="space-y-2 mb-6">
-                  <span className="text-[9px] font-extrabold uppercase tracking-widest text-neutral-500 flex items-center gap-1 select-none">
+                  <span className="text-[11px] font-extrabold uppercase tracking-widest text-neutral-400 flex items-center gap-1 select-none">
                     <Type className="h-3 w-3" /> Typeface
                   </span>
                   <div className="grid grid-cols-2 gap-1 bg-neutral-950 p-0.5 rounded-lg border border-neutral-800">
@@ -484,10 +474,10 @@ function ShopComponent() {
                         onClick={() =>
                           updateCardConfig(char, { font: f.id as FontId })
                         }
-                        className={`py-1 text-[9px] font-bold tracking-tight rounded-md transition-all cursor-pointer ${
+                        className={`py-1 text-[11px] font-bold tracking-tight rounded-md transition-all cursor-pointer ${
                           config.font === f.id
                             ? "bg-neutral-800 text-white"
-                            : "text-neutral-500 hover:text-neutral-300"
+                            : "text-neutral-400 hover:text-neutral-300"
                         }`}
                       >
                         {f.name.split(" ")[0]}
@@ -512,28 +502,10 @@ function ShopComponent() {
           );
         })}
       </section>
-
-      {/* REDIRECT TO BUNDLE BUILDER FOOTER */}
-      <section className="max-w-4xl mx-auto mt-24">
-        <div className="bg-neutral-900/30 border border-neutral-900 rounded-3xl p-8 flex flex-col md:flex-row items-center justify-between gap-6 text-left select-none">
-          <div className="space-y-2 max-w-xl">
-            <h3 className="text-lg font-extrabold uppercase text-white tracking-wide">
-              Need to build an address?
-            </h3>
-            <p className="text-xs text-neutral-400 leading-relaxed">
-              Use our Address Customizer Studio to align multiple characters
-              (letters & numbers) on a single unified floating templates sheet.
-              Ships complete with mounting rods, cylindrical spacers, and
-              worry-free installation maps.
-            </p>
-          </div>
-          <Link to="/">
-            <button className="bg-white hover:bg-neutral-200 text-black font-extrabold text-xs uppercase tracking-widest px-6 py-4 rounded-xl flex items-center gap-2 cursor-pointer transition-all shadow-[0_0_15px_rgba(255,255,255,0.1)] shrink-0">
-              Address Customizer Studio <ArrowRight className="h-4 w-4" />
-            </button>
-          </Link>
-        </div>
-      </section>
     </div>
   );
-}
+};
+
+export const Route = createFileRoute("/shop/")({
+  component: ShopComponent,
+});

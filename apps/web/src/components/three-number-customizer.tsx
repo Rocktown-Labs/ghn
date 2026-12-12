@@ -72,7 +72,7 @@ export default function ThreeNumberCustomizer({
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(width, height);
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
     container.append(renderer.domElement);
 
     // 4. Studio Lighting Configuration
@@ -103,7 +103,8 @@ export default function ThreeNumberCustomizer({
       roughness: 0.9,
     });
     const wallMesh = new THREE.Mesh(wallGeometry, wallMaterial);
-    wallMesh.position.set(0, 0, -0.4); // Wall sits exactly at Z = -0.4 (creating a 0.45 units stand-off float gap)
+    // Wall sits exactly at Z = -0.4 (creating a 0.45 units stand-off float gap)
+    wallMesh.position.set(0, 0, -0.4);
     wallMesh.receiveShadow = true;
     scene.add(wallMesh);
 
@@ -120,7 +121,8 @@ export default function ThreeNumberCustomizer({
       isSolid ? 0 : 3.2,
       7
     );
-    glowLight.position.set(0, 0, -0.2); // Sits in the air gap between number and wall
+    // Sits in the air gap between number and wall
+    glowLight.position.set(0, 0, -0.2);
     glowLight.castShadow = true;
     glowLight.shadow.bias = -0.002;
     glowLight.shadow.mapSize.width = 512;
@@ -144,7 +146,7 @@ export default function ThreeNumberCustomizer({
     const renderSpacers = (widthSpan: number) => {
       // Clear old spacers
       while (spacersGroup.children.length > 0) {
-        const child = spacersGroup.children[0];
+        const [child] = spacersGroup.children;
         if (child instanceof THREE.Mesh) {
           child.geometry.dispose();
         }
@@ -161,7 +163,8 @@ export default function ThreeNumberCustomizer({
         floatDistance,
         12
       );
-      spacerGeometry.rotateX(Math.PI / 2); // align cylinders along Z-axis
+      // align cylinders along Z-axis
+      spacerGeometry.rotateX(Math.PI / 2);
 
       // Place 2 or 3 studs depending on length to hold the virtual sign securely
       const studPositions: number[] = [];
@@ -173,13 +176,13 @@ export default function ThreeNumberCustomizer({
         studPositions.push(-widthSpan / 2.3, 0, widthSpan / 2.3);
       }
 
-      studPositions.forEach((xPos) => {
+      for (const xPos of studPositions) {
         const spacerMesh = new THREE.Mesh(spacerGeometry, spacerMaterial);
         // Position cylinder in the float gap (Z range from -0.4 to 0)
         spacerMesh.position.set(xPos, 0, -floatDistance / 2);
         spacerMesh.castShadow = true;
         spacersGroup.add(spacerMesh);
-      });
+      }
     };
 
     // 8. Load Font and Render Text
@@ -208,7 +211,8 @@ export default function ThreeNumberCustomizer({
         bevelSize: 0.015,
         bevelThickness: 0.03,
         curveSegments: 16,
-        depth: 0.24, // 3D thickness of printed plastic
+        // 3D thickness of printed plastic
+        depth: 0.24,
         font: fontInstance,
         size: 0.9 * sizeScale,
       });
@@ -226,6 +230,7 @@ export default function ThreeNumberCustomizer({
       // Create glowing fluorescent plastic or solid/metallic material
       const isMetallic =
         isSolid && ["gold", "silver", "bronze"].includes(color);
+      const finishRoughness = isSolid ? 0.45 : 0.28;
       const textMaterial = new THREE.MeshStandardMaterial({
         color: new THREE.Color(hexColor),
         emissive: isSolid
@@ -233,13 +238,14 @@ export default function ThreeNumberCustomizer({
           : new THREE.Color(hexColor),
         emissiveIntensity: isSolid ? 0 : 1.85,
         metalness: isMetallic ? 0.95 : 0.1,
-        roughness: isMetallic ? 0.15 : isSolid ? 0.45 : 0.28,
+        roughness: isMetallic ? 0.15 : finishRoughness,
       });
 
       const textMesh = new THREE.Mesh(textGeometry, textMaterial);
       textMesh.castShadow = true;
       textMesh.receiveShadow = true;
-      textMesh.position.z = 0; // Front of text aligns flush with stud top
+      // Front of text aligns flush with stud top
+      textMesh.position.z = 0;
 
       productGroup.add(textMesh);
       textMeshRef.current = textMesh;
@@ -248,7 +254,8 @@ export default function ThreeNumberCustomizer({
       renderSpacers(textWidth);
     };
 
-    const loadAndRender = () => {
+    let disposed = false;
+    const loadAndRender = async () => {
       setIsLoadingFont(true);
       setLoadingError(false);
 
@@ -258,23 +265,25 @@ export default function ThreeNumberCustomizer({
         return;
       }
 
-      fontLoader.load(
-        activeFontPath,
-        (loadedFont) => {
-          fontCache.current[activeFontPath] = loadedFont;
-          renderText(loadedFont);
-          setIsLoadingFont(false);
-        },
-        undefined,
-        (error) => {
-          console.error("Error loading 3D font typeface JSON:", error);
-          setLoadingError(true);
-          setIsLoadingFont(false);
+      try {
+        const loadedFont = await fontLoader.loadAsync(activeFontPath);
+        if (disposed) {
+          return;
         }
-      );
+        fontCache.current[activeFontPath] = loadedFont;
+        renderText(loadedFont);
+        setIsLoadingFont(false);
+      } catch (error) {
+        if (disposed) {
+          return;
+        }
+        console.error("Error loading 3D font typeface JSON:", error);
+        setLoadingError(true);
+        setIsLoadingFont(false);
+      }
     };
 
-    loadAndRender();
+    void loadAndRender();
 
     // 9. Interactive Drag Orbit kinetics
     const handleMouseDown = (e: MouseEvent) => {
@@ -351,13 +360,13 @@ export default function ThreeNumberCustomizer({
     container.addEventListener("touchend", handleMouseUp);
 
     // 10. Animation rendering loop
-    const clock = new THREE.Clock();
+    const startTime = performance.now();
     let animationFrameId: number;
 
     const animate = () => {
       animationFrameId = requestAnimationFrame(animate);
 
-      const elapsedTime = clock.getElapsedTime();
+      const elapsedTime = (performance.now() - startTime) / 1000;
 
       // Kinetic hover float
       if (!mouseState.current.isDragging) {
@@ -402,6 +411,7 @@ export default function ThreeNumberCustomizer({
 
     // Memory Disposals
     return () => {
+      disposed = true;
       window.removeEventListener("resize", handleResize);
       container.removeEventListener("mousedown", handleMouseDown);
       window.removeEventListener("mousemove", handleMouseMove);
@@ -416,7 +426,9 @@ export default function ThreeNumberCustomizer({
         if (object instanceof THREE.Mesh) {
           object.geometry.dispose();
           if (Array.isArray(object.material)) {
-            object.material.forEach((mat) => mat.dispose());
+            for (const mat of object.material) {
+              mat.dispose();
+            }
           } else {
             object.material.dispose();
           }
@@ -426,11 +438,11 @@ export default function ThreeNumberCustomizer({
       wallMaterial.dispose();
 
       if (container.contains(renderer.domElement)) {
-        container.removeChild(renderer.domElement);
+        renderer.domElement.remove();
       }
       renderer.dispose();
     };
-  }, [digits, color, size, font, hexColor, activeFontPath, line]);
+  }, [digits, color, size, font, hexColor, activeFontPath, isSolid, line]);
 
   return (
     <div className="relative w-full h-[400px] bg-neutral-950/40 backdrop-blur-sm rounded-3xl border border-white/5 overflow-hidden flex items-center justify-center cursor-grab active:cursor-grabbing group">

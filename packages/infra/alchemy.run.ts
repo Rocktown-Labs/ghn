@@ -1,70 +1,111 @@
 import alchemy from "alchemy";
-import { TanStackStart } from "alchemy/cloudflare";
-import { Worker } from "alchemy/cloudflare";
-import { D1Database } from "alchemy/cloudflare";
+import { D1Database, TanStackStart, Worker } from "alchemy/cloudflare";
+import { CloudflareStateStore } from "alchemy/state";
 import { config } from "dotenv";
 
 config({ path: "./.env" });
 config({ path: "../../apps/web/.env" });
 config({ path: "../../apps/server/.env" });
 
-const app = await alchemy("ghn");
+const required = (key: string) => {
+  const value = process.env[key];
+  if (!value) {
+    throw new Error(`Missing ${key}`);
+  }
+  return value;
+};
+const preview = process.env.GHN_STAGE === "preview";
+const app = await alchemy(
+  "ghn",
+  preview
+    ? {
+        stage: "preview",
+        stateStore: (scope) =>
+          new CloudflareStateStore(scope, { scriptName: "ghn-preview-state" }),
+      }
+    : {}
+);
+if (preview) {
+  process.env.VITE_SERVER_URL =
+    "https://ghn-server-preview.rocktown-labs.workers.dev";
+  process.env.CORS_ORIGIN = "https://ghn-web-preview.rocktown-labs.workers.dev";
+  process.env.BETTER_AUTH_URL = `${process.env.VITE_SERVER_URL}/api/auth`;
+  process.env.VITE_PREVIEW = "true";
+}
 
 const db = await D1Database("database", {
   migrationsDir: "../../packages/db/src/migrations",
+  name: preview ? "ghn-preview" : undefined,
 });
 
-const isProd = !app.local;
+const isProd = !app.local && !preview;
 
 export const web = await TanStackStart("web", {
   adopt: true,
   bindings: {
-    ADMIN_EMAIL: alchemy.env.ADMIN_EMAIL || "camstewart7@gmail.com",
-    BETTER_AUTH_SECRET: alchemy.secret.env.BETTER_AUTH_SECRET!,
+    ADMIN_EMAIL: process.env.ADMIN_EMAIL || "",
+    BETTER_AUTH_SECRET: alchemy.secret(required("BETTER_AUTH_SECRET")),
     BETTER_AUTH_URL: isProd
       ? "https://api.glowinghousenumbers.com/api/auth"
-      : alchemy.env.BETTER_AUTH_URL!,
+      : required("BETTER_AUTH_URL"),
     COOKIE_DOMAIN: isProd ? "glowinghousenumbers.com" : "",
     CORS_ORIGIN: isProd
       ? "https://glowinghousenumbers.com"
-      : alchemy.env.CORS_ORIGIN!,
+      : required("CORS_ORIGIN"),
     DB: db,
-    SHIPPO_API_KEY: alchemy.env.SHIPPO_API_KEY || "",
+
     VITE_SERVER_URL: isProd
       ? "https://api.glowinghousenumbers.com"
-      : alchemy.env.VITE_SERVER_URL!,
+      : required("VITE_SERVER_URL"),
   },
   cwd: "../../apps/web",
   domains: isProd
     ? ["glowinghousenumbers.com", "www.glowinghousenumbers.com"]
     : undefined,
-  name: "ghn-web",
+  name: preview ? "ghn-web-preview" : "ghn-web",
   url: true,
 });
 
 export const server = await Worker("server", {
   adopt: true,
   bindings: {
-    ADMIN_EMAIL: alchemy.env.ADMIN_EMAIL || "camstewart7@gmail.com",
-    BETTER_AUTH_SECRET: alchemy.secret.env.BETTER_AUTH_SECRET!,
+    ADMIN_EMAIL: process.env.ADMIN_EMAIL || "",
+    BETTER_AUTH_SECRET: alchemy.secret(required("BETTER_AUTH_SECRET")),
     BETTER_AUTH_URL: isProd
       ? "https://api.glowinghousenumbers.com/api/auth"
-      : alchemy.env.BETTER_AUTH_URL!,
+      : required("BETTER_AUTH_URL"),
+    BUNDLE_LIMIT: process.env.BUNDLE_LIMIT ?? "100",
     COOKIE_DOMAIN: isProd ? "glowinghousenumbers.com" : "",
     CORS_ORIGIN: isProd
       ? "https://glowinghousenumbers.com"
-      : alchemy.env.CORS_ORIGIN!,
+      : required("CORS_ORIGIN"),
     DB: db,
-    SHIPPO_API_KEY: alchemy.env.SHIPPO_API_KEY || "",
+    EMAIL_ACCOUNT_ID: process.env.EMAIL_ACCOUNT_ID ?? "",
+    EMAIL_FROM: process.env.EMAIL_FROM ?? "",
+    EMAIL_TOKEN: alchemy.secret(preview ? "" : (process.env.EMAIL_TOKEN ?? "")),
+    LIVE_CHECKOUT: preview
+      ? "disabled"
+      : (process.env.LIVE_CHECKOUT ?? "disabled"),
+    SHIPPO_API_KEY: alchemy.secret(
+      preview ? "" : (process.env.SHIPPO_API_KEY ?? "")
+    ),
+    SHIP_FROM: alchemy.secret(preview ? "" : (process.env.SHIP_FROM ?? "")),
+    STRIPE_SECRET_KEY: alchemy.secret(
+      preview ? "" : (process.env.STRIPE_SECRET_KEY ?? "")
+    ),
+    STRIPE_WEBHOOK_SECRET: alchemy.secret(
+      preview ? "" : (process.env.STRIPE_WEBHOOK_SECRET ?? "")
+    ),
   },
   compatibility: "node",
+  crons: ["* * * * *"],
   cwd: "../../apps/server",
   dev: {
     port: 3000,
   },
   domains: isProd ? ["api.glowinghousenumbers.com"] : undefined,
   entrypoint: "src/index.ts",
-  name: "ghn-server",
+  name: preview ? "ghn-server-preview" : "ghn-server",
   url: true,
 });
 

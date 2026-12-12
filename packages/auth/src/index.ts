@@ -6,7 +6,7 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { admin } from "better-auth/plugins";
 
-export function createAuth() {
+export const createAuth = () => {
   const db = createDb();
 
   return betterAuth({
@@ -29,26 +29,6 @@ export function createAuth() {
 
       schema,
     }),
-    databaseHooks: {
-      user: {
-        create: {
-          before: async (user) => {
-            const adminEmail = env.ADMIN_EMAIL || "camstewart7@gmail.com";
-            if (user.email === adminEmail) {
-              return {
-                data: {
-                  ...user,
-                  role: "admin",
-                },
-              };
-            }
-            return {
-              data: user,
-            };
-          },
-        },
-      },
-    },
     emailAndPassword: {
       enabled: true,
     },
@@ -67,4 +47,4 @@ export function createAuth() {
       "http://localhost:8081",
     ],
   });
-}
+};

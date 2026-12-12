@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { useParams, createFileRoute, Link } from "@tanstack/react-router";
 import {
   Layers,
   Maximize2,
@@ -14,7 +14,7 @@ import {
 import * as React from "react";
 import { toast } from "sonner";
 
-import ThreeNumberCustomizer from "../components/ThreeNumberCustomizer";
+import ThreeNumberCustomizer from "../components/three-number-customizer";
 import type { ColorId, SizeId, FontId, SolidColorId } from "../lib/store";
 import {
   useCart,
@@ -31,22 +31,18 @@ import {
   SOLID_SIZE_OPTIONS,
 } from "../lib/store";
 
-export const Route = createFileRoute("/shop/$id")({
-  component: ProductDetailComponent,
-});
-
-function ProductDetailComponent() {
-  const { id } = Route.useParams();
+const ProductDetailComponent = () => {
+  const { id } = useParams({ from: "/shop/$id" });
   const { addToCart } = useCart();
 
   // Validate ID to ensure it is a single alphanumeric character
   const displayChar = React.useMemo(() => {
     const clean = id.trim().slice(0, 1).toUpperCase();
-    return /^[A-Z0-9]$/.test(clean) ? clean : "5";
+    return /^[A-Z0-9]$/u.test(clean) ? clean : "5";
   }, [id]);
 
   const isLetter = React.useMemo(
-    () => /^[A-Z]$/.test(displayChar),
+    () => /^[A-Z]$/u.test(displayChar),
     [displayChar]
   );
 
@@ -136,14 +132,14 @@ function ProductDetailComponent() {
     cat: "Glow" | "Solids" | "Mattes" | "Metallics"
   ) => {
     setActiveCategory(cat);
-    const defaultColor =
-      cat === "Glow"
-        ? "green"
-        : cat === "Solids"
-          ? "white"
-          : cat === "Mattes"
-            ? "matteBlack"
-            : "gold";
+    const defaultColor = (
+      {
+        Glow: "green",
+        Mattes: "matteBlack",
+        Metallics: "gold",
+        Solids: "white",
+      } as const
+    )[cat];
     setActiveColor(defaultColor);
   };
 
@@ -284,10 +280,10 @@ function ProductDetailComponent() {
 
             {/* FINISH STYLE SELECTOR */}
             <div className="space-y-2.5">
-              <label className="text-[10px] uppercase font-extrabold tracking-widest text-neutral-400 flex items-center gap-1.5 select-none">
+              <div className="text-[10px] uppercase font-extrabold tracking-widest text-neutral-400 flex items-center gap-1.5 select-none">
                 <Layers className="h-3.5 w-3.5" />
                 Finish Style
-              </label>
+              </div>
               <div className="grid grid-cols-4 gap-1 bg-neutral-950 p-1 rounded-xl border border-neutral-800 select-none">
                 {(["Glow", "Solids", "Mattes", "Metallics"] as const).map(
                   (cat) => (
@@ -301,13 +297,16 @@ function ProductDetailComponent() {
                           : "text-neutral-500 hover:text-neutral-300"
                       }`}
                     >
-                      {cat === "Glow"
-                        ? "UV Glow"
-                        : cat === "Solids"
-                          ? "Basic Solid"
-                          : cat === "Mattes"
-                            ? "Matte Finish"
-                            : "Metallic Silk"}
+                      {
+                        (
+                          {
+                            Glow: "UV Glow",
+                            Mattes: "Matte Finish",
+                            Metallics: "Metallic Silk",
+                            Solids: "Basic Solid",
+                          } as const
+                        )[cat]
+                      }
                     </button>
                   )
                 )}
@@ -316,10 +315,10 @@ function ProductDetailComponent() {
 
             {/* COLOR PICKER */}
             <div className="space-y-3">
-              <label className="text-[10px] uppercase font-extrabold tracking-widest text-neutral-400 flex items-center gap-1.5 select-none">
+              <div className="text-[10px] uppercase font-extrabold tracking-widest text-neutral-400 flex items-center gap-1.5 select-none">
                 <Flame className="h-3.5 w-3.5" />
                 Color Finish
-              </label>
+              </div>
 
               <div className="grid grid-cols-5 gap-3">
                 {(activeCategory === "Glow"
@@ -372,10 +371,10 @@ function ProductDetailComponent() {
 
             {/* SIZE PICKER */}
             <div className="space-y-2.5">
-              <label className="text-[10px] uppercase font-extrabold tracking-widest text-neutral-400 flex items-center gap-1.5 select-none">
+              <div className="text-[10px] uppercase font-extrabold tracking-widest text-neutral-400 flex items-center gap-1.5 select-none">
                 <Maximize2 className="h-3.5 w-3.5" />
                 Dimensions & Sizing
-              </label>
+              </div>
               <div className="grid grid-cols-3 gap-2">
                 {(isSolid ? SOLID_SIZE_OPTIONS : SIZE_OPTIONS).map((s) => {
                   const isSelected = activeSize === s.id;
@@ -406,10 +405,10 @@ function ProductDetailComponent() {
 
             {/* BESPOKE TYPEFACE */}
             <div className="space-y-2.5">
-              <label className="text-[10px] uppercase font-extrabold tracking-widest text-neutral-400 flex items-center gap-1.5 select-none">
+              <div className="text-[10px] uppercase font-extrabold tracking-widest text-neutral-400 flex items-center gap-1.5 select-none">
                 <Type className="h-3.5 w-3.5" />
                 Bespoke Typeface
-              </label>
+              </div>
               <div className="grid grid-cols-2 gap-2">
                 {FONT_OPTIONS.map((f) => {
                   const isSelected = activeFont === f.id;
@@ -680,4 +679,8 @@ function ProductDetailComponent() {
       </div>
     </div>
   );
-}
+};
+
+export const Route = createFileRoute("/shop/$id")({
+  component: ProductDetailComponent,
+});

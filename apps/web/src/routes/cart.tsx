@@ -1,5 +1,4 @@
 import { env } from "@ghn/env/web";
-import { Button } from "@ghn/ui/components/button";
 import { Input } from "@ghn/ui/components/input";
 import { Label } from "@ghn/ui/components/label";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -12,7 +11,6 @@ import {
   Truck,
   ShoppingBag,
   ShieldCheck,
-  Zap,
 } from "lucide-react";
 import * as React from "react";
 import { toast } from "sonner";
@@ -30,11 +28,81 @@ import {
   SOLID_SIZES,
 } from "../lib/store";
 
-export const Route = createFileRoute("/cart")({
-  component: CartComponent,
-});
-
-function CartComponent() {
+const useReceipt = (mounted: boolean) => {
+  const { isLoaded, cart, clearCart } = useCart();
+  const [paid, setPaid] = React.useState(false);
+  const receipt = mounted
+    ? new URLSearchParams(window.location.search).get("receipt")
+    : null;
+  React.useEffect(() => {
+    if (
+      !receipt ||
+      !isLoaded ||
+      paid ||
+      !/^ord-[a-f0-9-]{36}$/u.test(receipt)
+    ) {
+      return;
+    }
+    let stopped = false,
+      tries = 0;
+    let timer: number;
+    const poll = async () => {
+      try {
+        const response = await fetch(
+          `${env.VITE_SERVER_URL}/api/receipts/${receipt}`
+        );
+        const result = await response.json();
+        if (result.status && !stopped) {
+          setPaid(true);
+          if (
+            sessionStorage.getItem(String(receipt)) === JSON.stringify(cart)
+          ) {
+            clearCart();
+          }
+          sessionStorage.removeItem(String(receipt));
+          return;
+        }
+      } catch {
+        /* Ignore invalid or temporarily unavailable data. */
+      }
+      tries += 1;
+      if (!stopped && tries < 15) {
+        timer = window.setTimeout(poll, 2000);
+      }
+    };
+    void poll();
+    return () => {
+      stopped = true;
+      window.clearTimeout(timer);
+    };
+  }, [receipt, isLoaded, cart, clearCart, paid]);
+  if (receipt && /^ord-[a-f0-9-]{36}$/u.test(receipt)) {
+    return (
+      <main className="mx-auto max-w-xl p-8 text-white">
+        <h1 className="text-3xl mb-4">
+          {paid ? "Payment received" : "Waiting for payment confirmation"}
+        </h1>
+        <p className="break-all mb-6">{receipt}</p>
+        <p>
+          {paid
+            ? "Your order is in the print queue."
+            : "If confirmation takes more than a minute, refresh this page before trying another payment."}
+        </p>
+        <Link className="underline" to="/">
+          Back to the store
+        </Link>
+      </main>
+    );
+  }
+  return null;
+};
+const checkoutLabel = (busy: boolean, total: number) => {
+  if (import.meta.env.VITE_PREVIEW === "true") {
+    return "Preview · Checkout closed";
+  }
+  return busy ? "Opening Stripe…" : `Checkout · $${total.toFixed(2)}`;
+};
+const CartComponent = () => {
   const {
     cart,
     isLoaded,
@@ -65,91 +133,30 @@ function CartComponent() {
 
   const [showShippingCalculator, setShowShippingCalculator] =
     React.useState(true);
+  const [name, setName] = React.useState("");
   const [street1, setStreet1] = React.useState("");
   const [city, setCity] = React.useState("");
   const [state, setState] = React.useState("");
   const [zip, setZip] = React.useState("");
-  const [rates, setRates] = React.useState<any[]>([]);
-  const [calculating, setCalculating] = React.useState(false);
-  const [selectedRate, setSelectedRate] = React.useState<any>(null);
 
   const SHIPPING_THRESHOLD = 50;
-  const shippingCost = selectedRate
-    ? Number(selectedRate.amount)
-    : totalPrice >= SHIPPING_THRESHOLD || totalPrice === 0
-      ? 0
-      : 4.99;
+  const shippingCost =
+    totalPrice >= SHIPPING_THRESHOLD || totalPrice === 0 ? 0 : 4.99;
   const grandTotal = totalPrice + shippingCost;
-
-  const handleCalculateRates = async () => {
-    try {
-      setCalculating(true);
-      setRates([]);
-      setSelectedRate(null);
-
-      const response = await fetch(
-        `${env.VITE_SERVER_URL}/api/checkout/rates`,
-        {
-          body: JSON.stringify({
-            address_to: {
-              city,
-              country: "US",
-              state,
-              street1,
-              zip,
-            },
-            weight: totalItems * 3, // 3 oz per character
-          }),
-          credentials: "include",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          method: "POST",
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error("Failed to calculate rates");
-      }
-
-      const data = await response.json();
-      setRates(data.rates || []);
-      if (data.rates && data.rates.length > 0) {
-        setSelectedRate(data.rates[0]);
-        toast.success(`Calculated ${data.rates.length} delivery options!`);
-      } else {
-        toast.error("No shipping rates returned for this zip code.");
-      }
-    } catch (error: any) {
-      console.error(error);
-      toast.error(error.message || "Failed to calculate rates");
-    } finally {
-      setCalculating(false);
-    }
-  };
 
   const handleCheckout = async () => {
     if (!email) {
       toast.error("Please enter your email address to checkout.");
       return;
     }
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/u;
     if (!emailRegex.test(email)) {
       toast.error("Please enter a valid email address.");
       return;
     }
 
-    if (!street1 || !city || !state || !zip) {
-      toast.error(
-        "Please complete your shipping address to calculate rates and checkout."
-      );
-      return;
-    }
-
-    if (rates.length > 0 && !selectedRate) {
-      toast.error(
-        "Please select a shipping method from the calculated options."
-      );
+    if (!name.trim() || !street1 || !city || !state || !zip) {
+      toast.error("Please complete your shipping address to check out.");
       return;
     }
 
@@ -162,6 +169,7 @@ function CartComponent() {
       const formattedAddress = JSON.stringify({
         city,
         country: "US",
+        name,
         state,
         street1,
         zip,
@@ -170,8 +178,6 @@ function CartComponent() {
       const response = await fetch(`${env.VITE_SERVER_URL}/api/checkout`, {
         body: JSON.stringify({
           cart: cart.map((item) => ({
-            id: item.id,
-            quantity: item.quantity,
             config: {
               color: item.config.color,
               digits: item.config.digits,
@@ -181,18 +187,11 @@ function CartComponent() {
               size: item.config.size,
               type: item.config.type,
             },
+            id: item.id,
+            quantity: item.quantity,
           })),
           email,
           shippingAddress: formattedAddress,
-          shippingCost: selectedRate
-            ? Number(selectedRate.amount)
-            : shippingCost,
-          shippingOptionName: selectedRate
-            ? `${selectedRate.provider} ${selectedRate.servicelevel.name}`
-            : totalPrice >= SHIPPING_THRESHOLD
-              ? "Free Shipping"
-              : "USPS Ground Advantage",
-          userId: session?.user?.id || undefined,
         }),
         credentials: "include",
         headers: {
@@ -212,21 +211,31 @@ function CartComponent() {
       });
 
       if (data.url) {
+        sessionStorage.setItem(data.receipt, JSON.stringify(cart));
         window.location.href = data.url;
       } else {
         throw new Error(
           "Stripe checkout URL was not returned from the server."
         );
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Checkout Error:", error);
-      toast.error(error.message || "Failed to initialize secure checkout", {
-        id: "checkout-toast",
-      });
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Failed to initialize secure checkout",
+        {
+          id: "checkout-toast",
+        }
+      );
       setCheckingOut(false);
     }
   };
 
+  const confirmation = useReceipt(mounted);
+  if (confirmation) {
+    return confirmation;
+  }
   if (!mounted || !isLoaded) {
     return (
       <div className="min-h-screen bg-neutral-950 text-white flex items-center justify-center">
@@ -337,12 +346,12 @@ function CartComponent() {
                             style={
                               {
                                 color: activeHex,
-                                fontFamily:
-                                  item.config.font === "modern"
-                                    ? "sans-serif"
-                                    : item.config.font === "serif"
-                                      ? "serif"
-                                      : "monospace",
+                                fontFamily: {
+                                  modern: "sans-serif",
+                                  script: "cursive",
+                                  serif: "serif",
+                                  stencil: "monospace",
+                                }[item.config.font],
                               } as React.CSSProperties
                             }
                           >
@@ -527,7 +536,16 @@ function CartComponent() {
                   {showShippingCalculator && (
                     <div className="space-y-3 mt-3 p-4 bg-neutral-950/40 rounded-2xl border border-neutral-800/60 text-left animate-fade-in">
                       {/* Contact Email */}
-                      {!session?.user ? (
+                      {session?.user ? (
+                        <div className="space-y-1 p-2 bg-neutral-950/20 border border-neutral-900 rounded-xl">
+                          <span className="text-[8px] uppercase tracking-wider text-neutral-500 font-extrabold block">
+                            Contact Email (Logged In)
+                          </span>
+                          <span className="text-[11px] text-neutral-300 font-medium font-mono">
+                            {session.user.email}
+                          </span>
+                        </div>
+                      ) : (
                         <div className="space-y-1.5">
                           <Label
                             htmlFor="checkout-email"
@@ -544,17 +562,15 @@ function CartComponent() {
                             className="bg-neutral-950 border-neutral-800 rounded-xl text-white placeholder-neutral-800 text-xs py-2"
                           />
                         </div>
-                      ) : (
-                        <div className="space-y-1 p-2 bg-neutral-950/20 border border-neutral-900 rounded-xl">
-                          <span className="text-[8px] uppercase tracking-wider text-neutral-500 font-extrabold block">
-                            Contact Email (Logged In)
-                          </span>
-                          <span className="text-[11px] text-neutral-300 font-medium font-mono">
-                            {session.user.email}
-                          </span>
-                        </div>
                       )}
 
+                      <Label htmlFor="recipient">Recipient name</Label>
+                      <Input
+                        id="recipient"
+                        autoComplete="name"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                      />
                       <div className="space-y-1.5">
                         <Label
                           htmlFor="checkout-street"
@@ -617,63 +633,6 @@ function CartComponent() {
                           className="bg-neutral-950 border-neutral-800 rounded-xl text-white placeholder-neutral-800 text-xs py-2 font-mono"
                         />
                       </div>
-
-                      <Button
-                        type="button"
-                        onClick={handleCalculateRates}
-                        disabled={calculating || !zip}
-                        className="w-full rounded-xl bg-white hover:bg-neutral-200 text-black text-[10px] font-black uppercase tracking-wider py-2"
-                      >
-                        {calculating
-                          ? "Calculating Options..."
-                          : "Calculate Rates"}
-                      </Button>
-
-                      {/* Display retrieved shipping options */}
-                      {rates.length > 0 && (
-                        <div className="space-y-2 pt-2 border-t border-neutral-800/40">
-                          <span className="text-[9px] uppercase tracking-wider text-neutral-500 font-extrabold block mb-1">
-                            Available Methods
-                          </span>
-                          {rates.map((rate) => (
-                            <div
-                              key={rate.object_id}
-                              onClick={() => setSelectedRate(rate)}
-                              className={`p-2.5 rounded-xl border text-left cursor-pointer transition-all flex items-center justify-between text-xs ${
-                                selectedRate?.object_id === rate.object_id
-                                  ? "bg-white/10 border-white text-white shadow-md"
-                                  : "bg-neutral-950/40 border-neutral-900 text-neutral-400 hover:border-neutral-800"
-                              }`}
-                            >
-                              <div className="flex items-center gap-2">
-                                <div
-                                  className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center ${
-                                    selectedRate?.object_id === rate.object_id
-                                      ? "border-white"
-                                      : "border-neutral-600"
-                                  }`}
-                                >
-                                  {selectedRate?.object_id ===
-                                    rate.object_id && (
-                                    <div className="w-2 h-2 rounded-full bg-white" />
-                                  )}
-                                </div>
-                                <div>
-                                  <span className="font-extrabold block text-white text-[11px] leading-tight">
-                                    {rate.provider} {rate.servicelevel.name}
-                                  </span>
-                                  <span className="text-[9px] text-neutral-500 font-bold uppercase tracking-wider">
-                                    {rate.duration_terms || "2-5 days"}
-                                  </span>
-                                </div>
-                              </div>
-                              <span className="font-mono font-black text-white text-[11px]">
-                                ${Number(rate.amount).toFixed(2)}
-                              </span>
-                            </div>
-                          ))}
-                        </div>
-                      )}
                     </div>
                   )}
                 </div>
@@ -697,32 +656,30 @@ function CartComponent() {
                   Checkout
                 </div>
                 <p className="text-[10px] text-neutral-500 leading-relaxed">
-                  Payments are processed securely via Stripe. In Phase 2, this
-                  checkout integrates seamlessly with your dashboard and
-                  triggers shippo shipping labels event-driven alerts.
+                  Pay securely with Stripe. Standard U.S. shipping is $4.99,
+                  free on orders of $50 or more.
                 </p>
               </div>
 
               {/* CHECKOUT ACTION */}
               <button
                 onClick={handleCheckout}
-                disabled={checkingOut}
+                disabled={
+                  checkingOut || import.meta.env.VITE_PREVIEW === "true"
+                }
                 className="w-full bg-white hover:bg-neutral-200 text-black py-4 px-6 rounded-xl font-black text-sm uppercase tracking-widest flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed shadow-[0_4px_20px_rgba(255,255,255,0.1)]"
               >
                 <CreditCard className="h-4 w-4" />
-                {checkingOut
-                  ? "COMPILING QUEUE..."
-                  : `CHECKOUT NOW • $${grandTotal.toFixed(2)}`}
+                {checkoutLabel(checkingOut, grandTotal)}
               </button>
-
-              <div className="flex justify-center items-center gap-1.5 text-[9px] uppercase font-bold text-neutral-500 tracking-widest select-none">
-                <Zap className="h-3.5 w-3.5 text-amber-500 animate-pulse" />{" "}
-                Custom Print on Demand Fulfillments
-              </div>
             </div>
           </div>
         )}
       </div>
     </div>
   );
-}
+};
+
+export const Route = createFileRoute("/cart")({
+  component: CartComponent,
+});

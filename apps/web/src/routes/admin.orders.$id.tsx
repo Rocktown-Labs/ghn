@@ -11,7 +11,7 @@ import {
 import { Input } from "@ghn/ui/components/input";
 import { Label } from "@ghn/ui/components/label";
 import { Skeleton } from "@ghn/ui/components/skeleton";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { useParams, createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowLeft,
   Drill,
@@ -21,15 +21,10 @@ import {
   CheckCircle,
   Package,
   MapPin,
-  ExternalLink,
   RefreshCw,
 } from "lucide-react";
 import * as React from "react";
 import { toast } from "sonner";
-
-export const Route = createFileRoute("/admin/orders/$id")({
-  component: AdminOrderDetailComponent,
-});
 
 interface OrderItem {
   id: string;
@@ -68,8 +63,31 @@ interface ShippoRate {
   duration_terms: string;
 }
 
-function AdminOrderDetailComponent() {
-  const { id } = Route.useParams();
+const parseAddress = (address: string) => {
+  // Try to parse shippingAddress
+  let addrObj = {
+    city: "",
+    country: "US",
+    name: "",
+    state: "",
+    street1: "",
+    zip: "",
+  };
+  try {
+    addrObj = JSON.parse(address);
+  } catch {
+    const parts = address.split(",").map((p: string) => p.trim());
+    addrObj.name = parts[0] || "";
+    addrObj.street1 = parts[1] || "";
+    addrObj.city = parts[2] || "";
+    addrObj.state = parts[3] || "";
+    addrObj.zip = parts[4] || "";
+  }
+
+  return addrObj;
+};
+const AdminOrderDetailComponent = () => {
+  const { id } = useParams({ from: "/admin/orders/$id" });
   const [order, setOrder] = React.useState<Order | null>(null);
   const [loading, setLoading] = React.useState(true);
 
@@ -80,12 +98,15 @@ function AdminOrderDetailComponent() {
   const [state, setState] = React.useState("");
   const [zip, setZip] = React.useState("");
   const [country, setCountry] = React.useState("US");
-  const [phone] = React.useState("+1 555 341 9393");
 
-  const [weight, setWeight] = React.useState("8"); // oz (from scale)
-  const [length, setLength] = React.useState("6"); // in
-  const [width, setWidth] = React.useState("6"); // in
-  const [height, setHeight] = React.useState("2"); // in
+  // oz (from scale)
+  const [weight, setWeight] = React.useState("8");
+  // in
+  const [length, setLength] = React.useState("6");
+  // in
+  const [width, setWidth] = React.useState("6");
+  // in
+  const [height, setHeight] = React.useState("2");
 
   const [rates, setRates] = React.useState<ShippoRate[]>([]);
   const [fetchingRates, setFetchingRates] = React.useState(false);
@@ -97,12 +118,15 @@ function AdminOrderDetailComponent() {
     string | null
   >(null);
 
-  const fetchOrder = async () => {
+  const fetchOrder = React.useCallback(async () => {
     try {
       setLoading(true);
-      const res = await fetch(`${env.VITE_SERVER_URL}/api/admin/orders`, {
-        credentials: "include",
-      });
+      const res = await fetch(
+        `${env.VITE_SERVER_URL}/api/admin/orders?id=${id}`,
+        {
+          credentials: "include",
+        }
+      );
       if (!res.ok) {
         throw new Error("Failed to fetch orders from queue");
       }
@@ -115,28 +139,7 @@ function AdminOrderDetailComponent() {
       }
       setOrder(foundOrder);
 
-      // Try to parse shippingAddress
-      let addrObj = {
-        city: "",
-        country: "US",
-        name: "",
-        state: "",
-        street1: "",
-        zip: "",
-      };
-      try {
-        addrObj = JSON.parse(foundOrder.shippingAddress);
-      } catch {
-        const parts = foundOrder.shippingAddress
-          .split(",")
-          .map((p: string) => p.trim());
-        addrObj.name = parts[0] || "";
-        addrObj.street1 = parts[1] || "";
-        addrObj.city = parts[2] || "";
-        addrObj.state = parts[3] || "";
-        addrObj.zip = parts[4] || "";
-      }
-
+      const addrObj = parseAddress(foundOrder.shippingAddress);
       setName(addrObj.name || "");
       setStreet1(addrObj.street1 || "");
       setCity(addrObj.city || "");
@@ -156,17 +159,19 @@ function AdminOrderDetailComponent() {
           }
         }
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error(error);
-      toast.error(error.message || "Failed to load order details");
+      toast.error(
+        error instanceof Error ? error.message : "Failed to load order details"
+      );
     } finally {
       setLoading(false);
     }
-  };
+  }, [id]);
 
   React.useEffect(() => {
     fetchOrder();
-  }, [id]);
+  }, [fetchOrder]);
 
   const handleGetRates = async () => {
     try {
@@ -178,7 +183,7 @@ function AdminOrderDetailComponent() {
         `${env.VITE_SERVER_URL}/api/admin/orders/${id}/rates`,
         {
           body: JSON.stringify({
-            address_to: { city, country, name, phone, state, street1, zip },
+            address_to: { city, country, name, state, street1, zip },
             dimensions: { height, length, width },
             weight,
           }),
@@ -203,9 +208,11 @@ function AdminOrderDetailComponent() {
       } else {
         toast.error("No shipping rates returned for this address");
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error(error);
-      toast.error(error.message || "Failed to retrieve rates");
+      toast.error(
+        error instanceof Error ? error.message : "Failed to retrieve rates"
+      );
     } finally {
       setFetchingRates(false);
     }
@@ -241,10 +248,13 @@ function AdminOrderDetailComponent() {
       const data = await response.json();
       setPurchasedLabelUrl(data.labelUrl);
       toast.success("Order fulfilled successfully! Label purchased.");
-      fetchOrder(); // Reload fresh state
-    } catch (error: any) {
+      // Reload fresh state
+      fetchOrder();
+    } catch (error: unknown) {
       console.error(error);
-      toast.error(error.message || "Failed to purchase label");
+      toast.error(
+        error instanceof Error ? error.message : "Failed to purchase label"
+      );
     } finally {
       setPurchasingLabel(false);
     }
@@ -310,6 +320,46 @@ function AdminOrderDetailComponent() {
         </div>
       </div>
 
+      <div className="flex flex-wrap items-center gap-4">
+        Status · {order.status}
+        {(order.status === "pending" || order.status === "shipped") && (
+          <Button
+            onClick={async () => {
+              try {
+                const response = await fetch(
+                  `${env.VITE_SERVER_URL}/api/admin/orders/${id}/status`,
+                  {
+                    body: JSON.stringify({
+                      status:
+                        order.status === "pending" ? "printing" : "completed",
+                    }),
+                    credentials: "include",
+                    headers: { "Content-Type": "application/json" },
+                    method: "PUT",
+                  }
+                );
+                if (!response.ok) {
+                  throw new Error("Request failed");
+                }
+                await fetchOrder();
+              } catch {
+                toast.error("Could not change order status");
+              }
+            }}
+          >
+            {order.status === "pending" ? "Start printing" : "Mark complete"}
+          </Button>
+        )}
+        <a
+          download={`${order.id}.json`}
+          href={`data:application/json;charset=utf-8,${encodeURIComponent(
+            JSON.stringify({ items: order.items, orderId: order.id }, null, 2)
+          )}`}
+          className="underline"
+        >
+          Download print specifications
+        </a>
+      </div>
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Left column: Order items & specs */}
         <div className="lg:col-span-2 space-y-6">
@@ -542,7 +592,10 @@ function AdminOrderDetailComponent() {
               <CardContent className="p-6">
                 <div className="grid gap-4">
                   {rates.map((rate) => (
-                    <div
+                    <button
+                      aria-label={`${rate.provider} ${rate.servicelevel.name}`}
+                      type="button"
+                      aria-pressed={selectedRateId === rate.object_id}
                       key={rate.object_id}
                       onClick={() => setSelectedRateId(rate.object_id)}
                       className={`p-4 rounded-xl border cursor-pointer transition-all flex items-center justify-between gap-4 ${
@@ -582,14 +635,19 @@ function AdminOrderDetailComponent() {
                           ${Number(rate.amount).toFixed(2)}
                         </span>
                       </div>
-                    </div>
+                    </button>
                   ))}
                 </div>
               </CardContent>
               <CardFooter className="bg-neutral-900/50 border-t border-neutral-800/80 p-6">
                 <Button
                   onClick={handleFulfillOrder}
-                  disabled={purchasingLabel || !selectedRateId}
+                  disabled={
+                    order.status !== "printing" ||
+                    !!order.shippoLabelId ||
+                    purchasingLabel ||
+                    !selectedRateId
+                  }
                   className="w-full rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold uppercase tracking-widest text-xs py-3 flex items-center justify-center gap-2"
                 >
                   {purchasingLabel ? (
@@ -637,17 +695,6 @@ function AdminOrderDetailComponent() {
                   <Printer className="h-4 w-4" />
                   Print Label (PDF)
                 </Button>
-                {order.trackingNumber && (
-                  <a
-                    href={`https://glowinghousenumbers.com/track/${order.trackingNumber}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center justify-center gap-2 text-xs font-bold text-neutral-400 hover:text-white border border-neutral-800 hover:bg-neutral-900 rounded-xl px-4 py-2.5"
-                  >
-                    Track Shipment
-                    <ExternalLink className="h-3.5 w-3.5" />
-                  </a>
-                )}
               </div>
             </Card>
           )}
@@ -778,4 +825,8 @@ function AdminOrderDetailComponent() {
       </div>
     </div>
   );
-}
+};
+
+export const Route = createFileRoute("/admin/orders/$id")({
+  component: AdminOrderDetailComponent,
+});
