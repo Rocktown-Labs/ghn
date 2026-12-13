@@ -13,10 +13,6 @@ import { ShoppingBag, Users, Clock, Activity } from "lucide-react";
 import * as React from "react";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/admin/")({
-  component: AdminDashboardComponent,
-});
-
 interface OrderItem {
   id: string;
   quantity: number;
@@ -56,7 +52,8 @@ interface AbandonedAnalytics {
   recoveryRate: number;
 }
 
-function AdminDashboardComponent() {
+const AdminDashboardComponent = () => {
+  const [offset, setOffset] = React.useState(0);
   const [orders, setOrders] = React.useState<Order[]>([]);
   const [abandonedCarts, setAbandonedCarts] = React.useState<AbandonedCart[]>(
     []
@@ -65,13 +62,16 @@ function AdminDashboardComponent() {
     React.useState<AbandonedAnalytics | null>(null);
   const [loading, setLoading] = React.useState(true);
 
-  const fetchData = async () => {
+  const fetchData = React.useCallback(async () => {
     try {
       setLoading(true);
       // Fetch orders
-      const ordersRes = await fetch(`${env.VITE_SERVER_URL}/api/admin/orders`, {
-        credentials: "include",
-      });
+      const ordersRes = await fetch(
+        `${env.VITE_SERVER_URL}/api/admin/orders?offset=${offset}`,
+        {
+          credentials: "include",
+        }
+      );
       if (!ordersRes.ok) {
         throw new Error("Failed to fetch orders");
       }
@@ -91,17 +91,19 @@ function AdminDashboardComponent() {
       const abandonedData = await abandonedRes.json();
       setAbandonedCarts(abandonedData.carts || []);
       setAbandonedAnalytics(abandonedData.analytics || null);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error(error);
-      toast.error(error.message || "Failed to load dashboard data");
+      toast.error(
+        error instanceof Error ? error.message : "Failed to load dashboard data"
+      );
     } finally {
       setLoading(false);
     }
-  };
+  }, [offset]);
 
   React.useEffect(() => {
     fetchData();
-  }, []);
+  }, [fetchData]);
 
   // Compute eCommerce Analytics
   const totalRevenue = orders.reduce((acc, order) => acc + order.totalPrice, 0);
@@ -113,7 +115,7 @@ function AdminDashboardComponent() {
   const customerEmails = [
     ...new Set([
       ...orders.map((o) => o.email),
-      ...abandonedCarts.filter((c) => c.email).map((c) => c.email!),
+      ...abandonedCarts.filter((c) => c.email).map((c) => c.email ?? ""),
     ]),
   ];
 
@@ -125,7 +127,7 @@ function AdminDashboardComponent() {
           <Skeleton className="h-10 w-24" />
         </div>
         <div className="grid gap-6 md:grid-cols-4">
-          {[...Array(4)].map((_, i) => (
+          {[1, 2, 3, 4].map((i) => (
             <Skeleton key={i} className="h-28 w-full rounded-2xl" />
           ))}
         </div>
@@ -155,14 +157,26 @@ function AdminDashboardComponent() {
         </Button>
       </div>
 
-      {/* Operations Overview grid cards */}
+      <div className="flex items-center gap-4">
+        <Button disabled={!offset} onClick={() => setOffset(offset - 75)}>
+          Newer
+        </Button>
+        Page {offset / 75 + 1}
+        <Button
+          disabled={orders.length < 75}
+          onClick={() => setOffset(offset + 75)}
+        >
+          Older
+        </Button>{" "}
+        Order totals reflect this page.
+      </div>
       <div className="grid gap-6 md:grid-cols-4">
         {/* Revenue */}
         <Card className="bg-neutral-900/40 border-neutral-800 rounded-2xl overflow-hidden shadow-2xl relative">
           <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-emerald-500/0 via-emerald-500/40 to-emerald-500/0" />
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-xs font-bold text-neutral-400 uppercase tracking-widest">
-              Total Sales
+              Page Sales
             </CardTitle>
             <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-400">
               <ShoppingBag className="h-4 w-4" />
@@ -173,7 +187,7 @@ function AdminDashboardComponent() {
               ${totalRevenue.toFixed(2)}
             </div>
             <p className="text-[10px] text-neutral-500 font-bold mt-1">
-              From {orders.length} completed orders
+              From {orders.length} paid orders
             </p>
           </CardContent>
         </Card>
@@ -308,13 +322,16 @@ function AdminDashboardComponent() {
                         <td className="px-6 py-4">
                           <span
                             className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${
-                              order.status === "pending"
-                                ? "bg-amber-950/40 text-amber-400 border border-amber-800/30"
-                                : order.status === "printing"
-                                  ? "bg-blue-950/40 text-blue-400 border border-blue-800/30"
-                                  : order.status === "shipped"
-                                    ? "bg-emerald-950/40 text-emerald-400 border border-emerald-800/30"
-                                    : "bg-neutral-800 text-neutral-300 border border-neutral-700/30"
+                              {
+                                completed:
+                                  "bg-neutral-800 text-neutral-300 border border-neutral-700/30",
+                                pending:
+                                  "bg-amber-950/40 text-amber-400 border border-amber-800/30",
+                                printing:
+                                  "bg-blue-950/40 text-blue-400 border border-blue-800/30",
+                                shipped:
+                                  "bg-emerald-950/40 text-emerald-400 border border-emerald-800/30",
+                              }[order.status]
                             }`}
                           >
                             {order.status}
@@ -336,6 +353,7 @@ function AdminDashboardComponent() {
                         </td>
                         <td className="px-6 py-4 text-right">
                           <Link
+                            aria-label={`Open order ${order.id}`}
                             to="/admin/orders/$id"
                             params={{ id: order.id }}
                           >
@@ -409,11 +427,13 @@ function AdminDashboardComponent() {
                       try {
                         const items = JSON.parse(cart.cartItemsJson);
                         itemsCount = items.reduce(
-                          (acc: number, item: any) =>
+                          (acc: number, item: { quantity: number }) =>
                             acc + (item.quantity || 0),
                           0
                         );
-                      } catch {}
+                      } catch {
+                        /* Ignore invalid or temporarily unavailable data. */
+                      }
 
                       return (
                         <tr
@@ -497,4 +517,8 @@ function AdminDashboardComponent() {
       </div>
     </div>
   );
-}
+};
+
+export const Route = createFileRoute("/admin/")({
+  component: AdminDashboardComponent,
+});

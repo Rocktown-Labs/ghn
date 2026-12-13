@@ -4,11 +4,16 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { logger } from "hono/logger";
 
+import { scheduled } from "./mail";
 import storeRouter from "./routes/store";
 
 const app = new Hono();
 
 app.use(logger());
+app.use("/api/*", async (c, next) => {
+  await next();
+  c.header("Cache-Control", "private, no-store");
+});
 app.use(
   "/*",
   cors({
@@ -26,4 +31,4 @@ app.route("/api", storeRouter);
 
 app.get("/", (c) => c.text("OK"));
 
-export default app;
+export default { fetch: app.fetch, scheduled };

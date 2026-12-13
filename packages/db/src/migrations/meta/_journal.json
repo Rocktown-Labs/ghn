@@ -15,6 +15,20 @@
       "when": 1780220229588,
       "tag": "0001_soft_the_call",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1797105622743,
+      "tag": "0002_store_readiness",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1797105642916,
+      "tag": "0003_order_delivery",
+      "breakpoints": true
     }
   ]
 }

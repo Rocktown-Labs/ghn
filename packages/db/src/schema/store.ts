@@ -11,17 +11,22 @@ import { user } from "./auth";
 
 // 1. Custom Prints Specifications Table
 export const customPrints = sqliteTable("custom_prints", {
-  color: text("color").notNull(), // Slices both glowing and solid color hashes
+  // Slices both glowing and solid color hashes
+  color: text("color").notNull(),
   createdAt: integer("created_at", { mode: "timestamp_ms" })
     .default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`)
     .notNull(),
-  digits: text("digits").notNull(), // e.g. "7" or "102B"
+  // e.g. "7" or "102B"
+  digits: text("digits").notNull(),
   font: text("font")
     .$type<"modern" | "serif" | "stencil" | "script">()
     .notNull(),
-  id: text("id").primaryKey(), // Deterministic hash ID based on customization variables
-  line: text("line").$type<"ghn" | "envision3d">().default("ghn").notNull(), // Brand line: glowing vs solid
-  price: real("price").notNull(), // Unit price at the time of print definition
+  // Deterministic hash ID based on customization variables
+  id: text("id").primaryKey(),
+  // Brand line: glowing vs solid
+  line: text("line").$type<"ghn" | "envision3d">().default("ghn").notNull(),
+  // Unit price at the time of print definition
+  price: real("price").notNull(),
   size: text("size").$type<"small" | "medium" | "large">().notNull(),
   type: text("type").$type<"individual" | "bundle">().notNull(),
 });
@@ -35,7 +40,8 @@ export const orders = sqliteTable(
       .notNull(),
     email: text("email").notNull(),
     id: text("id").primaryKey(),
-    shippingAddress: text("shipping_address").notNull(), // JSON string representing target address
+    // JSON string representing target address
+    shippingAddress: text("shipping_address").notNull(),
     shippingCost: real("shipping_cost").notNull(),
     shippoLabelId: text("shippo_label_id"),
     status: text("status")
@@ -49,7 +55,8 @@ export const orders = sqliteTable(
       .default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`)
       .$onUpdate(() => new Date())
       .notNull(),
-    userId: text("user_id").references(() => user.id, { onDelete: "set null" }), // Nullable for Guest Checkout,
+    // Nullable for Guest Checkout,
+    userId: text("user_id").references(() => user.id, { onDelete: "set null" }),
   },
   (table) => [
     index("orders_userId_idx").on(table.userId),
@@ -69,7 +76,8 @@ export const orderItems = sqliteTable(
       .notNull()
       .references(() => orders.id, { onDelete: "cascade" }),
     quantity: integer("quantity").notNull(),
-    unitPrice: real("unit_price").notNull(), // Sourced price for backup auditing
+    // Sourced price for backup auditing
+    unitPrice: real("unit_price").notNull(),
   },
   (table) => [
     index("orderItems_orderId_idx").on(table.orderId),
@@ -81,16 +89,20 @@ export const orderItems = sqliteTable(
 export const abandonedCarts = sqliteTable(
   "abandoned_carts",
   {
-    cartItemsJson: text("cart_items_json").notNull(), // Stringified CartItem[] list
-    email: text("email"), // Keystroke caching during guest checks
-    id: text("id").primaryKey(), // Session key or cookie identifier
+    // Stringified CartItem[] list
+    cartItemsJson: text("cart_items_json").notNull(),
+    // Keystroke caching during guest checks
+    email: text("email"),
+    // Session key or cookie identifier
+    id: text("id").primaryKey(),
     lastActiveAt: integer("last_active_at", { mode: "timestamp_ms" })
       .default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`)
       .notNull(),
     recovered: integer("recovered", { mode: "boolean" })
       .default(false)
       .notNull(),
-    userId: text("user_id").references(() => user.id, { onDelete: "cascade" }), // Optional mapping if signed-in,
+    // Optional mapping if signed-in,
+    userId: text("user_id").references(() => user.id, { onDelete: "cascade" }),
   },
   (table) => [index("abandonedCarts_userId_idx").on(table.userId)]
 );
@@ -128,3 +140,26 @@ export const abandonedCartsRelations = relations(abandonedCarts, ({ one }) => ({
     references: [user.id],
   }),
 }));
+
+export const checkouts = sqliteTable(
+  "checkouts",
+  {
+    expires: integer("expires").notNull(),
+    id: text("id").primaryKey(),
+    payload: text("payload").notNull(),
+  },
+  (t) => [index("checkout_expiry").on(t.expires)]
+);
+export const orderMail = sqliteTable(
+  "order_mail",
+  {
+    attempts: integer("attempts").default(0).notNull(),
+    available: integer("available").default(0).notNull(),
+    id: text("id").primaryKey(),
+    orderId: text("order_id")
+      .notNull()
+      .references(() => orders.id, { onDelete: "cascade" }),
+    status: text("status").notNull(),
+  },
+  (t) => [index("mail_due").on(t.available)]
+);

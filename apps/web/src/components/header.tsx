@@ -1,12 +1,12 @@
 import { Button } from "@ghn/ui/components/button";
 import { Link, useLocation } from "@tanstack/react-router";
-import { ShoppingCart, User, Home, Store } from "lucide-react";
+import { ShoppingCart, User, Home, Store, Info } from "lucide-react";
 import * as React from "react";
 
 import { authClient } from "../lib/auth-client";
 import { useCart } from "../lib/store";
 
-export default function Header() {
+const Header = () => {
   const { getTotalItems, isLoaded } = useCart();
   const { data: session } = authClient.useSession();
   const location = useLocation();
@@ -27,9 +27,9 @@ export default function Header() {
         <div className="container mx-auto px-6 max-w-7xl">
           <div className="bg-neutral-950/80 backdrop-blur-xl border border-white/10 rounded-2xl px-6 py-4 shadow-2xl">
             <div className="flex items-center justify-between">
-              {/* Logo: G H N circles */}
               {/* Logo: G H N circles overlapping */}
               <Link
+                aria-label="GHN – Glowing House Numbers home"
                 to="/"
                 className="flex items-center -space-x-3 group shrink-0"
               >
@@ -95,7 +95,7 @@ export default function Header() {
 
               {/* Cart + Auth */}
               <div className="flex items-center space-x-4">
-                <Link to="/cart" className="relative group">
+                <Link aria-label="Cart" to="/cart" className="relative group">
                   <Button
                     variant="ghost"
                     size="icon"
@@ -163,6 +163,7 @@ export default function Header() {
           {[
             { href: "/", icon: Home, label: "Home" },
             { href: "/shop", icon: Store, label: "Shop" },
+            { href: "/about", icon: Info, label: "About" },
             { href: "/cart", icon: ShoppingCart, label: "Cart" },
             {
               href: isAuthenticated ? "/dashboard" : "/login",
@@ -205,4 +206,6 @@ export default function Header() {
       </nav>
     </>
   );
-}
+};
+
+export default Header;
