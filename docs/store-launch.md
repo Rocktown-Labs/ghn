@@ -4,9 +4,15 @@ Keep LIVE_CHECKOUT disabled until a sample order has passed the full process. Us
 
 ## Existing Cloudflare targets
 
-- Production uses Alchemy stage `newrgm`. Worker `ghn-web` serves the apex and www domains. Worker `ghn-server` serves api.glowinghousenumbers.com. Both bind DB to `ghn-database-newrgm` (b8bfbd45-5c89-4180-ad66-5f15d1ff3032). Keep the original Alchemy state and password. The explicit name and adoption setting let Alchemy reconnect by name if state is missing. Confirm the account and UUID before deployment. The deletion guard applies to Alchemy, not direct API operations.
+- Production CI uses Alchemy stage `production` with remote state on `ghn-production-state`. The original local stage was `newrgm`. Never destroy the old state against live resources. Worker `ghn-web` serves the apex and www domains. Worker `ghn-server` serves api.glowinghousenumbers.com. Both bind DB to `ghn-database-newrgm` (b8bfbd45-5c89-4180-ad66-5f15d1ff3032). Keep the original Alchemy state and password. The explicit name and adoption setting let Alchemy reconnect by name if state is missing. Confirm the account and UUID before deployment. The deletion guard applies to Alchemy, not direct API operations.
 - Preview uses `GHN_STAGE=preview bun run --cwd packages/infra deploy --stage preview` with preview-only secrets. Its Workers are `ghn-web-preview` and `ghn-server-preview`. Both bind DB to `ghn-preview`. Never copy customer records or production secrets here.
 - Promote the reviewed code to the existing production targets, keeping the production bindings and domains. On Dec 13, production had migrations 0000 and 0001. The next production deployment runs 0002 and 0003. Check migrations and back up D1 before deploying.
+
+## Deployment workflow
+
+Same-repository pull requests into master run tests and create or update `pr-N` with two Workers, a separate D1 database and no payment credentials. The Actions deployment links to `https://ghn-web-pr-N.rocktown-labs.workers.dev`. Keep PR code outside the production cookie domain. Closing or merging destroys that PR stage only. The shared preview state service persists. The older fixed preview can be retired separately once PR deployments are working.
+
+A push to master or a manual run on master verifies and deploys production in place. The production environment accepts only master. Set CLOUDFLARE_API_TOKEN in GitHub Actions, with Workers Scripts and D1 edit for the account and Workers Routes edit and Zone read for the GHN zone. Use separate preview and production environment credentials where possible. Keep the preview and production state tokens and passwords separate. Check the deployment job and URL checks before promoting the store. LIVE_CHECKOUT defaults to disabled. The storefront remains browsable without collecting shipping details.
 
 ## Rehearsal
 

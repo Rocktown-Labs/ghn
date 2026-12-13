@@ -96,9 +96,13 @@ const useReceipt = (mounted: boolean) => {
   }
   return null;
 };
+const orderingClosed = import.meta.env.VITE_ORDERING_CLOSED === "true";
 const checkoutLabel = (busy: boolean, total: number) => {
   if (import.meta.env.VITE_PREVIEW === "true") {
     return "Preview · Checkout closed";
+  }
+  if (orderingClosed) {
+    return "Ordering opens soon";
   }
   return busy ? "Opening Stripe…" : `Checkout · $${total.toFixed(2)}`;
 };
@@ -128,8 +132,8 @@ const CartComponent = () => {
     }
   }, [session]);
 
-  const totalItems = mounted && isLoaded ? getTotalItems() : 0;
-  const totalPrice = mounted && isLoaded ? getTotalPrice() : 0;
+  const totalItems = getTotalItems();
+  const totalPrice = getTotalPrice();
 
   const [showShippingCalculator, setShowShippingCalculator] =
     React.useState(true);
@@ -473,7 +477,6 @@ const CartComponent = () => {
               <h3 className="font-extrabold text-sm uppercase tracking-widest text-neutral-400 border-b border-neutral-800 pb-3">
                 Order Summary
               </h3>
-
               <div className="space-y-3 font-medium text-xs text-neutral-400">
                 <div className="flex justify-between">
                   <span>Subtotal ({totalItems} items)</span>
@@ -496,127 +499,126 @@ const CartComponent = () => {
                       : `$${shippingCost.toFixed(2)}`}
                   </span>
                 </div>
-                {/* Shipping Options Calculator Section */}
-                <div className="border-t border-neutral-800/80 pt-4 mt-2">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setShowShippingCalculator(!showShippingCalculator)
-                    }
-                    className="flex items-center justify-between w-full text-[10px] font-black text-neutral-300 hover:text-white uppercase tracking-widest transition-colors"
-                  >
-                    <span>Contact & Shipping Details</span>
-                    <span className="text-[10px] text-neutral-500 font-semibold lowercase">
-                      {showShippingCalculator ? "[hide]" : "[edit]"}
-                    </span>
-                  </button>
+                {!orderingClosed && (
+                  <div className="border-t border-neutral-800/80 pt-4 mt-2">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setShowShippingCalculator(!showShippingCalculator)
+                      }
+                      className="flex items-center justify-between w-full text-[10px] font-black text-neutral-300 hover:text-white uppercase tracking-widest transition-colors"
+                    >
+                      <span>Contact & Shipping Details</span>
+                      <span className="text-[10px] text-neutral-500 font-semibold lowercase">
+                        {showShippingCalculator ? "[hide]" : "[edit]"}
+                      </span>
+                    </button>
 
-                  {showShippingCalculator && (
-                    <div className="space-y-3 mt-3 p-4 bg-neutral-950/40 rounded-2xl border border-neutral-800/60 text-left animate-fade-in">
-                      {/* Contact Email */}
-                      {session?.user ? (
-                        <div className="space-y-1 p-2 bg-neutral-950/20 border border-neutral-900 rounded-xl">
-                          <span className="text-[8px] uppercase tracking-wider text-neutral-500 font-extrabold block">
-                            Contact Email (Logged In)
-                          </span>
-                          <span className="text-[11px] text-neutral-300 font-medium font-mono">
-                            {session.user.email}
-                          </span>
-                        </div>
-                      ) : (
-                        <div className="space-y-1.5">
-                          <Label
-                            htmlFor="checkout-email"
-                            className="text-[9px] uppercase tracking-wider text-neutral-500 font-extrabold"
-                          >
-                            Contact Email
-                          </Label>
-                          <Input
-                            id="checkout-email"
-                            type="email"
-                            placeholder="you@example.com"
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                            className="bg-neutral-950 border-neutral-800 rounded-xl text-white placeholder-neutral-800 text-xs py-2"
-                          />
-                        </div>
-                      )}
+                    {showShippingCalculator && (
+                      <div className="space-y-3 mt-3 p-4 bg-neutral-950/40 rounded-2xl border border-neutral-800/60 text-left animate-fade-in">
+                        {/* Contact Email */}
+                        {session?.user ? (
+                          <div className="space-y-1 p-2 bg-neutral-950/20 border border-neutral-900 rounded-xl">
+                            <span className="text-[8px] uppercase tracking-wider text-neutral-500 font-extrabold block">
+                              Contact Email (Logged In)
+                            </span>
+                            <span className="text-[11px] text-neutral-300 font-medium font-mono">
+                              {session.user.email}
+                            </span>
+                          </div>
+                        ) : (
+                          <div className="space-y-1.5">
+                            <Label
+                              htmlFor="checkout-email"
+                              className="text-[9px] uppercase tracking-wider text-neutral-500 font-extrabold"
+                            >
+                              Contact Email
+                            </Label>
+                            <Input
+                              id="checkout-email"
+                              type="email"
+                              placeholder="you@example.com"
+                              value={email}
+                              onChange={(e) => setEmail(e.target.value)}
+                              className="bg-neutral-950 border-neutral-800 rounded-xl text-white placeholder-neutral-800 text-xs py-2"
+                            />
+                          </div>
+                        )}
 
-                      <Label htmlFor="recipient">Recipient name</Label>
-                      <Input
-                        id="recipient"
-                        autoComplete="name"
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                      />
-                      <div className="space-y-1.5">
-                        <Label
-                          htmlFor="checkout-street"
-                          className="text-[9px] uppercase tracking-wider text-neutral-500 font-extrabold"
-                        >
-                          Street Address
-                        </Label>
+                        <Label htmlFor="recipient">Recipient name</Label>
                         <Input
-                          id="checkout-street"
-                          placeholder="123 Main St"
-                          value={street1}
-                          onChange={(e) => setStreet1(e.target.value)}
-                          className="bg-neutral-950 border-neutral-800 rounded-xl text-white placeholder-neutral-800 text-xs py-2"
+                          id="recipient"
+                          autoComplete="name"
+                          value={name}
+                          onChange={(e) => setName(e.target.value)}
                         />
-                      </div>
-                      <div className="grid grid-cols-2 gap-2">
                         <div className="space-y-1.5">
                           <Label
-                            htmlFor="checkout-city"
+                            htmlFor="checkout-street"
                             className="text-[9px] uppercase tracking-wider text-neutral-500 font-extrabold"
                           >
-                            City
+                            Street Address
                           </Label>
                           <Input
-                            id="checkout-city"
-                            placeholder="Austin"
-                            value={city}
-                            onChange={(e) => setCity(e.target.value)}
+                            id="checkout-street"
+                            placeholder="123 Main St"
+                            value={street1}
+                            onChange={(e) => setStreet1(e.target.value)}
                             className="bg-neutral-950 border-neutral-800 rounded-xl text-white placeholder-neutral-800 text-xs py-2"
                           />
                         </div>
+                        <div className="grid grid-cols-2 gap-2">
+                          <div className="space-y-1.5">
+                            <Label
+                              htmlFor="checkout-city"
+                              className="text-[9px] uppercase tracking-wider text-neutral-500 font-extrabold"
+                            >
+                              City
+                            </Label>
+                            <Input
+                              id="checkout-city"
+                              placeholder="Austin"
+                              value={city}
+                              onChange={(e) => setCity(e.target.value)}
+                              className="bg-neutral-950 border-neutral-800 rounded-xl text-white placeholder-neutral-800 text-xs py-2"
+                            />
+                          </div>
+                          <div className="space-y-1.5">
+                            <Label
+                              htmlFor="checkout-state"
+                              className="text-[9px] uppercase tracking-wider text-neutral-500 font-extrabold"
+                            >
+                              State
+                            </Label>
+                            <Input
+                              id="checkout-state"
+                              placeholder="TX"
+                              value={state}
+                              onChange={(e) => setState(e.target.value)}
+                              className="bg-neutral-950 border-neutral-800 rounded-xl text-white placeholder-neutral-800 text-xs py-2"
+                            />
+                          </div>
+                        </div>
                         <div className="space-y-1.5">
                           <Label
-                            htmlFor="checkout-state"
+                            htmlFor="checkout-zip"
                             className="text-[9px] uppercase tracking-wider text-neutral-500 font-extrabold"
                           >
-                            State
+                            ZIP Code
                           </Label>
                           <Input
-                            id="checkout-state"
-                            placeholder="TX"
-                            value={state}
-                            onChange={(e) => setState(e.target.value)}
-                            className="bg-neutral-950 border-neutral-800 rounded-xl text-white placeholder-neutral-800 text-xs py-2"
+                            id="checkout-zip"
+                            placeholder="78701"
+                            value={zip}
+                            onChange={(e) => setZip(e.target.value)}
+                            className="bg-neutral-950 border-neutral-800 rounded-xl text-white placeholder-neutral-800 text-xs py-2 font-mono"
                           />
                         </div>
                       </div>
-                      <div className="space-y-1.5">
-                        <Label
-                          htmlFor="checkout-zip"
-                          className="text-[9px] uppercase tracking-wider text-neutral-500 font-extrabold"
-                        >
-                          ZIP Code
-                        </Label>
-                        <Input
-                          id="checkout-zip"
-                          placeholder="78701"
-                          value={zip}
-                          onChange={(e) => setZip(e.target.value)}
-                          className="bg-neutral-950 border-neutral-800 rounded-xl text-white placeholder-neutral-800 text-xs py-2 font-mono"
-                        />
-                      </div>
-                    </div>
-                  )}
-                </div>
-
+                    )}
+                  </div>
+                )}{" "}
                 <div className="h-[1px] bg-neutral-800 my-4" />
-
                 <div className="flex justify-between items-end text-sm">
                   <span className="font-extrabold text-white uppercase tracking-wider">
                     Total
@@ -626,25 +628,22 @@ const CartComponent = () => {
                   </span>
                 </div>
               </div>
-
-              {/* Secure payment elements */}
-              <div className="bg-neutral-950 border border-neutral-800 p-4 rounded-2xl space-y-2">
-                <div className="flex items-center gap-2 text-[10px] font-bold text-neutral-400 uppercase tracking-widest">
-                  <ShieldCheck className="h-4 w-4 text-emerald-400" /> Secure
-                  Checkout
+              {!orderingClosed && (
+                <div className="bg-neutral-950 border border-neutral-800 p-4 rounded-2xl space-y-2">
+                  <div className="flex items-center gap-2 text-[10px] font-bold text-neutral-400 uppercase tracking-widest">
+                    <ShieldCheck className="h-4 w-4 text-emerald-400" /> Secure
+                    Checkout
+                  </div>
+                  <p className="text-[10px] text-neutral-500 leading-relaxed">
+                    Pay securely with Stripe. Standard U.S. shipping is $4.99,
+                    free on orders of $50 or more.
+                  </p>
                 </div>
-                <p className="text-[10px] text-neutral-500 leading-relaxed">
-                  Pay securely with Stripe. Standard U.S. shipping is $4.99,
-                  free on orders of $50 or more.
-                </p>
-              </div>
-
+              )}{" "}
               {/* CHECKOUT ACTION */}
               <button
                 onClick={handleCheckout}
-                disabled={
-                  checkingOut || import.meta.env.VITE_PREVIEW === "true"
-                }
+                disabled={checkingOut || orderingClosed}
                 className="w-full bg-white hover:bg-neutral-200 text-black py-4 px-6 rounded-xl font-black text-sm uppercase tracking-widest flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed shadow-[0_4px_20px_rgba(255,255,255,0.1)]"
               >
                 <CreditCard className="h-4 w-4" />

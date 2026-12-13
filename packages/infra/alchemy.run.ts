@@ -3,6 +3,8 @@ import { D1Database, TanStackStart, Worker } from "alchemy/cloudflare";
 import { CloudflareStateStore } from "alchemy/state";
 import { config } from "dotenv";
 
+import { deploymentTarget } from "./stage";
+
 config({ path: "./.env" });
 config({ path: "../../apps/web/.env" });
 config({ path: "../../apps/server/.env" });
@@ -14,40 +16,55 @@ const required = (key: string) => {
   }
   return value;
 };
-const preview = process.env.GHN_STAGE === "preview";
+const args = process.argv;
+const cliStage = args.includes("--stage")
+  ? args[args.indexOf("--stage") + 1]
+  : process.env.STAGE;
+const local = args.includes("--dev") || args.includes("--local");
+const stage = process.env.GHN_STAGE ?? cliStage ?? "local";
+if (cliStage && cliStage !== stage) {
+  throw new Error("Conflicting Alchemy stages");
+}
+if ((stage === "local") !== local) {
+  throw new Error("Specify a deployment stage explicitly");
+}
+const target = deploymentTarget(stage, args.includes("--destroy"));
+const { preview } = target;
+const isProd = stage === "production";
+const stateService = preview ? "ghn-preview-state" : "ghn-production-state";
 const app = await alchemy(
   "ghn",
-  preview
-    ? {
-        stage: "preview",
+  local
+    ? {}
+    : {
+        stage,
         stateStore: (scope) =>
-          new CloudflareStateStore(scope, { scriptName: "ghn-preview-state" }),
+          new CloudflareStateStore(scope, { scriptName: stateService }),
       }
-    : {}
 );
-if (preview) {
-  process.env.VITE_SERVER_URL =
-    "https://ghn-server-preview.rocktown-labs.workers.dev";
-  process.env.CORS_ORIGIN = "https://ghn-web-preview.rocktown-labs.workers.dev";
-  process.env.BETTER_AUTH_URL = `${process.env.VITE_SERVER_URL}/api/auth`;
-  process.env.VITE_PREVIEW = "true";
+if (!local) {
+  process.env.VITE_SERVER_URL = target.apiOrigin;
+  process.env.CORS_ORIGIN = target.webOrigin;
+  process.env.BETTER_AUTH_URL = `${target.apiOrigin}/api/auth`;
+  process.env.VITE_PREVIEW = String(preview);
+  process.env.VITE_ORDERING_CLOSED = String(
+    preview || process.env.LIVE_CHECKOUT !== "enabled"
+  );
 }
-
-const isProd = !app.local && !preview;
-if (isProd) {
-  process.env.VITE_SERVER_URL = "https://api.glowinghousenumbers.com";
-  process.env.VITE_PREVIEW = "false";
+if (isProd && process.env.LIVE_CHECKOUT === "enabled") {
+  required("STRIPE_SECRET_KEY");
+  required("STRIPE_WEBHOOK_SECRET");
 }
 // Keep the original production identity even when deploying from a different user or CI.
 const db = await D1Database("database", {
   adopt: isProd,
   delete: !isProd,
   migrationsDir: "../../packages/db/src/migrations",
-  name: preview ? "ghn-preview" : "ghn-database-newrgm",
+  name: local ? "ghn-local" : target.database,
 });
 
 export const web = await TanStackStart("web", {
-  adopt: true,
+  adopt: !target.pr,
   bindings: {
     ADMIN_EMAIL: process.env.ADMIN_EMAIL || "",
     BETTER_AUTH_SECRET: alchemy.secret(required("BETTER_AUTH_SECRET")),
@@ -68,12 +85,12 @@ export const web = await TanStackStart("web", {
   domains: isProd
     ? ["glowinghousenumbers.com", "www.glowinghousenumbers.com"]
     : undefined,
-  name: preview ? "ghn-web-preview" : "ghn-web",
+  name: target.web,
   url: true,
 });
 
 export const server = await Worker("server", {
-  adopt: true,
+  adopt: !target.pr,
   bindings: {
     ADMIN_EMAIL: process.env.ADMIN_EMAIL || "",
     BETTER_AUTH_SECRET: alchemy.secret(required("BETTER_AUTH_SECRET")),
@@ -104,14 +121,14 @@ export const server = await Worker("server", {
     ),
   },
   compatibility: "node",
-  crons: ["* * * * *"],
+  crons: preview ? [] : ["* * * * *"],
   cwd: "../../apps/server",
   dev: {
     port: 3000,
   },
   domains: isProd ? ["api.glowinghousenumbers.com"] : undefined,
   entrypoint: "src/index.ts",
-  name: preview ? "ghn-server-preview" : "ghn-server",
+  name: target.server,
   url: true,
 });
 

@@ -1,56 +1,136 @@
 name: Storefront
 on:
   pull_request:
+    branches: [master]
+    types: [opened, synchronize, reopened, closed]
   push:
-    branches: [storefront-preview, master]
+    branches: [master]
   workflow_dispatch:
+
 permissions:
   contents: read
+  pull-requests: read
+
 jobs:
   verify:
+    if: github.event.action != 'closed'
     runs-on: ubuntu-latest
     env:
-      VITE_SERVER_URL: https://ghn-server-preview.rocktown-labs.workers.dev
+      VITE_SERVER_URL: https://api.glowinghousenumbers.com
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.3.10
       - run: bun install --frozen-lockfile
-      - run: bun test apps/server/orders.test.ts apps/web/mount-points.test.ts
+      - run: bun test apps/server/orders.test.ts apps/web/mount-points.test.ts packages/infra/stage.test.ts
       - run: bun run --cwd apps/web check-types
       - run: bun run --cwd apps/server check-types
       - run: bun run --cwd apps/web build
+
   preview:
     needs: verify
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/storefront-preview' && vars.GHN_PREVIEW_ENABLED == 'true'
+    if: >-
+      always() && github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      (github.event.action == 'closed' || needs.verify.result == 'success')
     runs-on: ubuntu-latest
-    concurrency: ghn-preview
+    timeout-minutes: 15
+    concurrency:
+      group: ghn-pr-${{ github.event.number }}
+      cancel-in-progress: false
     environment:
       name: preview
-      url: https://ghn-web-preview.rocktown-labs.workers.dev
+      url: https://ghn-web-pr-${{ github.event.number }}.rocktown-labs.workers.dev
+    env:
+      GHN_STAGE: pr-${{ github.event.number }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.3.10
       - run: bun install --frozen-lockfile
-      - run: bun run --cwd packages/infra deploy --stage preview
+      - name: Check current PR state to avoid stale deploys
+        id: plan
         env:
-          GHN_STAGE: preview
-          BUNDLE_LIMIT: ${{ vars.BUNDLE_LIMIT || '100' }}
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.number }}
+        run: |
+          state=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR")
+          if [[ $(jq -r .state <<< "$state") == closed ]]; then
+            echo "action=destroy" >> "$GITHUB_OUTPUT"
+          elif [[ $(jq -r .head.sha <<< "$state") == "$(git rev-parse HEAD)" ]]; then
+            echo "action=deploy" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Apply PR stage
+        if: steps.plan.outputs.action != ''
+        env:
+          ACTION: ${{ steps.plan.outputs.action }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           ALCHEMY_PASSWORD: ${{ secrets.GHN_PREVIEW_ALCHEMY_PASSWORD }}
           ALCHEMY_STATE_TOKEN: ${{ secrets.GHN_PREVIEW_ALCHEMY_STATE_TOKEN }}
           BETTER_AUTH_SECRET: ${{ secrets.GHN_PREVIEW_BETTER_AUTH_SECRET }}
-      - run: |
-          curl -fsS --retry 4 https://ghn-server-preview.rocktown-labs.workers.dev/api/launch | jq -e '.bundles | type=="boolean"'
-          for route in / /shop /cart /about; do
-            curl -fsSL --retry 4 "https://ghn-web-preview.rocktown-labs.workers.dev$route" -o /dev/null
-          done
+          BUNDLE_LIMIT: ${{ vars.BUNDLE_LIMIT || '100' }}
+        run: |
+          : "${CLOUDFLARE_API_TOKEN:?Set the Cloudflare deployment secret}"
+          bun run --cwd packages/infra "$ACTION" --stage "$GHN_STAGE"
+      - name: Verify PR URLs
+        if: steps.plan.outputs.action == 'deploy'
+        run: |
+          web="https://ghn-web-$GHN_STAGE.rocktown-labs.workers.dev"
+          api="https://ghn-server-$GHN_STAGE.rocktown-labs.workers.dev"
+          bash .github/check-store.sh "$web" "$api"
+          echo "[Open $GHN_STAGE]($web)" >> "$GITHUB_STEP_SUMMARY"
+
+  production:
+    needs: verify
+    if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency: ghn-production
+    environment:
+      name: production
+      url: https://glowinghousenumbers.com
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.10
+      - run: bun install --frozen-lockfile
+      - name: Deploy current master to existing production resources
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GHN_STAGE: production
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ALCHEMY_PASSWORD: ${{ secrets.ALCHEMY_PASSWORD }}
+          ALCHEMY_STATE_TOKEN: ${{ secrets.ALCHEMY_STATE_TOKEN }}
+          BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
+          ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
+          SHIPPO_API_KEY: ${{ secrets.SHIPPO_API_KEY }}
+          SHIP_FROM: ${{ secrets.SHIP_FROM }}
+          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+          STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
+          EMAIL_TOKEN: ${{ secrets.EMAIL_TOKEN }}
+          EMAIL_ACCOUNT_ID: ${{ vars.EMAIL_ACCOUNT_ID }}
+          EMAIL_FROM: ${{ vars.EMAIL_FROM }}
+          LIVE_CHECKOUT: ${{ vars.LIVE_CHECKOUT || 'disabled' }}
+          BUNDLE_LIMIT: ${{ vars.BUNDLE_LIMIT || '100' }}
+        run: |
+          : "${CLOUDFLARE_API_TOKEN:?Set the Cloudflare deployment secret}"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/master" --jq .sha)" = "$GITHUB_SHA"
+          bun run --cwd packages/infra deploy --stage production
+      - run: bash .github/check-store.sh https://glowinghousenumbers.com https://api.glowinghousenumbers.com
