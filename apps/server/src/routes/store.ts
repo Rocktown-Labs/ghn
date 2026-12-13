@@ -39,10 +39,10 @@ const bundlesOpen = async (env: Bindings) => {
   if (!Number.isSafeInteger(limit) || limit <= 0) {
     return false;
   }
-  const sold = await env.DB.prepare(
-    "SELECT coalesce(sum(i.quantity),0) FROM order_items i JOIN custom_prints p ON p.id=i.custom_print_id WHERE p.type='bundle'"
-  ).first<number>();
-  return Number(sold) < limit;
+  const sales = await env.DB.prepare(
+    "SELECT coalesce(sum(i.quantity),0) AS sold FROM order_items i JOIN custom_prints p ON p.id=i.custom_print_id WHERE p.type='bundle'"
+  ).first<{ sold: number }>();
+  return sales !== null && sales.sold < limit;
 };
 storeRouter.get("/launch", async (c) =>
   c.json({ bundles: await bundlesOpen(c.env) })

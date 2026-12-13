@@ -202,10 +202,6 @@ const ProductDetailComponent = () => {
                 away from the wall. Select Side to see the gap that creates the
                 shadow.
               </p>
-              <p className="mt-2 text-sm text-neutral-400">
-                This is a design concept. We haven’t printed a sample or tested
-                the mounting hardware yet.
-              </p>
             </div>
           </div>
           <div className="min-w-0 lg:col-start-8 lg:row-start-2 lg:col-span-5 space-y-6">

@@ -81,7 +81,7 @@ test("signed Stripe events, paid-only order, replay and status mail", async () =
           return this;
         },
 
-        first: () => stmt.values(...args)[0]?.[0],
+        first: () => stmt.get(...args),
         raw: () => stmt.values(...args),
         run: () => stmt.run(...args),
       };
@@ -125,6 +125,8 @@ test("signed Stripe events, paid-only order, replay and status mail", async () =
     );
     return response.status;
   };
+  const emptyLaunch = await router.request("/launch", {}, env);
+  expect(await emptyLaunch.json()).toEqual({ bundles: true });
   expect(await deliver("unpaid", 5996)).toBe(200);
   expect(await deliver("paid", 1)).toBe(400);
   expect(sql.query("SELECT * FROM orders").all()).toHaveLength(0);

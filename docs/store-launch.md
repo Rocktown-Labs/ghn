@@ -1,6 +1,12 @@
 # Glowing House Numbers launch checks
 
-Keep LIVE_CHECKOUT disabled until a sample order has passed the full process. Use separate staging D1, Stripe test credentials, a test carrier account and controlled email addresses. The current Alchemy nonlocal target points at production domains. Configure separate staging targets before deploying a rehearsal.
+Keep LIVE_CHECKOUT disabled until a sample order has passed the full process. Use separate staging D1, Stripe test credentials, a test carrier account and controlled email addresses. The preview deployment deliberately disables checkout and strips payment and carrier credentials.
+
+## Existing Cloudflare targets
+
+- Production uses Alchemy stage `newrgm`. Worker `ghn-web` serves the apex and www domains. Worker `ghn-server` serves api.glowinghousenumbers.com. Both bind DB to `ghn-database-newrgm` (b8bfbd45-5c89-4180-ad66-5f15d1ff3032). Keep the original Alchemy state and password. The explicit name and adoption setting let Alchemy reconnect by name if state is missing. Confirm the account and UUID before deployment. The deletion guard applies to Alchemy, not direct API operations.
+- Preview uses `GHN_STAGE=preview bun run --cwd packages/infra deploy --stage preview` with preview-only secrets. Its Workers are `ghn-web-preview` and `ghn-server-preview`. Both bind DB to `ghn-preview`. Never copy customer records or production secrets here.
+- Promote the reviewed code to the existing production targets, keeping the production bindings and domains. On Dec 13, production had migrations 0000 and 0001. The next production deployment runs 0002 and 0003. Check migrations and back up D1 before deploying.
 
 ## Rehearsal
 

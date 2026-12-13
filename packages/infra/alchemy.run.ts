@@ -33,12 +33,18 @@ if (preview) {
   process.env.VITE_PREVIEW = "true";
 }
 
-const db = await D1Database("database", {
-  migrationsDir: "../../packages/db/src/migrations",
-  name: preview ? "ghn-preview" : undefined,
-});
-
 const isProd = !app.local && !preview;
+if (isProd) {
+  process.env.VITE_SERVER_URL = "https://api.glowinghousenumbers.com";
+  process.env.VITE_PREVIEW = "false";
+}
+// Keep the original production identity even when deploying from a different user or CI.
+const db = await D1Database("database", {
+  adopt: isProd,
+  delete: !isProd,
+  migrationsDir: "../../packages/db/src/migrations",
+  name: preview ? "ghn-preview" : "ghn-database-newrgm",
+});
 
 export const web = await TanStackStart("web", {
   adopt: true,
