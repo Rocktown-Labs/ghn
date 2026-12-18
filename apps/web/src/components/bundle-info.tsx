@@ -4,9 +4,9 @@ import { SHIPPING_FLAT_RATE, SHIPPING_THRESHOLD } from "../lib/shipping";
 import {
   COLOR_OPTIONS,
   FONT_OPTIONS,
-  SIZES,
+  SIZE_OPTIONS,
   SOLID_COLOR_OPTIONS,
-  SOLID_SIZES,
+  SOLID_SIZE_OPTIONS,
 } from "../lib/store";
 
 const HOW_IT_WORKS_STEPS = [
@@ -27,12 +27,10 @@ const HOW_IT_WORKS_STEPS = [
   },
 ] as const;
 
-const ORDERED_GLOW_SIZES = [SIZES.small, SIZES.medium, SIZES.large] as const;
-const ORDERED_SOLID_SIZES = [
-  SOLID_SIZES.small,
-  SOLID_SIZES.medium,
-  SOLID_SIZES.large,
-] as const;
+const ORDERED_GLOW_SIZES = [...SIZE_OPTIONS].toSorted((a, b) => a.price - b.price);
+const ORDERED_SOLID_SIZES = [...SOLID_SIZE_OPTIONS].toSorted(
+  (a, b) => a.price - b.price
+);
 
 const BASIC_SOLID_COUNT = SOLID_COLOR_OPTIONS.filter(
   (c) => c.category === "Solids"
@@ -44,10 +42,14 @@ const METALLIC_COUNT = SOLID_COLOR_OPTIONS.filter(
   (c) => c.category === "Metallics"
 ).length;
 
-const GLOW_MIN_PRICE = ORDERED_GLOW_SIZES[0]?.price.toFixed(2);
-const GLOW_MAX_PRICE = ORDERED_GLOW_SIZES.at(-1)?.price.toFixed(2);
-const SOLID_MIN_PRICE = ORDERED_SOLID_SIZES[0]?.price.toFixed(2);
-const SOLID_MAX_PRICE = ORDERED_SOLID_SIZES.at(-1)?.price.toFixed(2);
+const GLOW_PRICES = ORDERED_GLOW_SIZES.map((size) => size.price);
+const SOLID_PRICES = ORDERED_SOLID_SIZES.map((size) => size.price);
+const GLOW_MIN_PRICE = Math.min(...GLOW_PRICES).toFixed(2);
+const GLOW_MAX_PRICE = Math.max(...GLOW_PRICES).toFixed(2);
+const SOLID_MIN_PRICE = Math.min(...SOLID_PRICES).toFixed(2);
+const SOLID_MAX_PRICE = Math.max(...SOLID_PRICES).toFixed(2);
+
+const GLOW_COLOR_LIST = COLOR_OPTIONS.map((color) => color.name).join(", ");
 
 const BundleInfo = () => (
   <div className="max-w-7xl mx-auto px-6 mt-20 space-y-20">
@@ -88,9 +90,7 @@ const BundleInfo = () => (
             <h3 className="text-lg font-semibold text-white">
               UV Glow ({COLOR_OPTIONS.length} colors)
             </h3>
-            <p className="text-sm text-neutral-400 mt-1">
-              Fluorescent Green, Yellow, Pink, Blue, Orange
-            </p>
+            <p className="text-sm text-neutral-400 mt-1">{GLOW_COLOR_LIST}</p>
           </div>
           <p className="text-sm text-neutral-300 leading-relaxed">
             3D-printed characters designed to glow after dark without wiring,

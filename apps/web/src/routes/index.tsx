@@ -13,7 +13,7 @@ import { toast } from "sonner";
 
 import BundleInfo from "../components/bundle-info";
 import ThreeNumberCustomizer from "../components/three-number-customizer";
-import { SHIPPING_THRESHOLD } from "../lib/shipping";
+import { getFreeShippingRemaining, SHIPPING_THRESHOLD } from "../lib/shipping";
 import type { ColorId, SizeId, FontId, SolidColorId } from "../lib/store";
 import {
   useCart,
@@ -67,6 +67,7 @@ const HomeComponent = () => {
     : SIZES[activeSize].name;
   const totalPrice = sizePrice * charCount;
   const projectedCartTotal = totalPrice + (mounted ? getTotalPrice() : 0);
+  const freeShippingRemaining = getFreeShippingRemaining(projectedCartTotal);
 
   const handleCategoryChange = (
     cat: "Glow" | "Solids" | "Mattes" | "Metallics"
@@ -382,9 +383,9 @@ const HomeComponent = () => {
                 <span className="text-xs text-neutral-400">
                   {charCount} character{charCount === 1 ? "" : "s"} in{" "}
                   {sizeName} ·{" "}
-                  {projectedCartTotal >= SHIPPING_THRESHOLD
+                  {freeShippingRemaining === null
                     ? "Qualifies for free US shipping"
-                    : `Add $${(SHIPPING_THRESHOLD - projectedCartTotal).toFixed(2)} for free US shipping`}
+                    : `Add $${freeShippingRemaining.toFixed(2)} for free US shipping`}
                 </span>
               </div>
               <span
