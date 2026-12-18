@@ -144,9 +144,9 @@ const Header = () => {
                         Sign In
                       </Button>
                     </Link>
-                    <Link to="/login">
+                    <Link to="/" hash="customizer">
                       <Button className="rounded-full bg-white hover:bg-neutral-200 text-black font-bold glow-effect transition-all active:scale-[0.97]">
-                        Get Started
+                        Build Bundle
                       </Button>
                     </Link>
                   </div>

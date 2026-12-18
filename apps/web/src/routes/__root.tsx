@@ -24,13 +24,6 @@ const RootDocument = () => (
         <div className="min-h-svh">
           <Header />
           <div className="pb-24 pt-4 md:pb-0 md:pt-32">
-            {import.meta.env.VITE_ORDERING_CLOSED === "true" &&
-              import.meta.env.VITE_PREVIEW !== "true" && (
-                <p className="mx-auto px-6 py-2 text-center text-sm text-neutral-300">
-                  Ordering opens soon. Explore finishes and save your design in
-                  the cart.
-                </p>
-              )}
             <Outlet />
           </div>
         </div>
@@ -64,7 +57,12 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
         name: "viewport",
       },
       {
-        title: "Glowing House Numbers | Custom numbers and letters",
+        title: "Glowing House Numbers | Custom 3D-Printed House Number Bundles",
+      },
+      {
+        content:
+          "Design a 1 to 5 character 3D-printed house number Launch Bundle. Choose glow-in-the-dark UV Glow or 14 solid, matte, and metallic finishes. Free US shipping at $50+.",
+        name: "description",
       },
     ],
   }),
