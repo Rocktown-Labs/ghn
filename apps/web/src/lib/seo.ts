@@ -1,0 +1,262 @@
+import { SIZE_OPTIONS, SOLID_SIZE_OPTIONS } from "./store";
+
+export const SITE_URL = "https://glowinghousenumbers.com";
+export const SITE_NAME = "Glowing House Numbers";
+export const OG_IMAGE = `${SITE_URL}/og-image.png`;
+export const OG_IMAGE_ALT =
+  "Glowing House Numbers logo with the headline 3D-Printed House Numbers That Glow in the Dark";
+export const LOGO_URL = `${SITE_URL}/favicon-512x512.png`;
+
+export const DEFAULT_TITLE =
+  "Glowing House Numbers | 3D-Printed Glow Address Bundles";
+export const DEFAULT_DESCRIPTION =
+  "Design custom 3D-printed house numbers that glow in the dark. Build a 1 to 5 character bundle in 3D with UV Glow or 14 PLA finishes. Free US shipping $50+.";
+
+const ALL_PRICES = [...SIZE_OPTIONS, ...SOLID_SIZE_OPTIONS].map(
+  (size) => size.price
+);
+/** Lowest and highest per-character price across every finish and size. */
+export const PRICE_RANGE = {
+  high: Math.max(...ALL_PRICES),
+  low: Math.min(...ALL_PRICES),
+} as const;
+
+export const isPreviewDeploy = (): boolean =>
+  import.meta.env?.VITE_PREVIEW === "true";
+
+export type JsonLd = Record<string, unknown>;
+
+type MetaTag =
+  | { title: string }
+  | { name: string; content: string }
+  | { property: string; content: string }
+  | { charSet: "utf-8" };
+interface LinkTag {
+  rel: string;
+  href: string;
+  type?: string;
+  sizes?: string;
+}
+interface ScriptTag {
+  type: string;
+  children: string;
+}
+
+export interface PageHead {
+  meta: MetaTag[];
+  links: LinkTag[];
+  scripts: ScriptTag[];
+}
+
+export interface PageHeadOptions {
+  title: string;
+  description: string;
+  /** Site-relative path such as "/shop" (query and hash are dropped). */
+  path: string;
+  type?: "website" | "product";
+  noindex?: boolean;
+  jsonLd?: JsonLd | JsonLd[];
+  /** Overrides preview detection, used by tests. */
+  preview?: boolean;
+}
+
+/** Normalizes a path to a canonical absolute URL on the production origin. */
+export const canonicalUrl = (path: string): string => {
+  let clean = (path.split(/[?#]/u)[0] ?? "").trim();
+  if (!clean.startsWith("/")) {
+    clean = `/${clean}`;
+  }
+  clean = clean.replaceAll(/\/{2,}/gu, "/");
+  if (clean.length > 1) {
+    clean = clean.replace(/\/+$/u, "");
+  }
+  return clean === "/" ? `${SITE_URL}/` : `${SITE_URL}${clean}`;
+};
+
+/** Serializes JSON-LD so it can never close the surrounding script tag. */
+export const serializeJsonLd = (schema: JsonLd): string =>
+  JSON.stringify(schema)
+    .replaceAll("<", "\\u003c")
+    .replaceAll(">", "\\u003e")
+    .replaceAll("&", "\\u0026")
+    .replaceAll("\u2028", "\\u2028")
+    .replaceAll("\u2029", "\\u2029");
+
+export const jsonLdScripts = (jsonLd?: JsonLd | JsonLd[]): ScriptTag[] =>
+  (jsonLd === undefined ? [] : [jsonLd].flat()).map((schema) => ({
+    children: serializeJsonLd(schema),
+    type: "application/ld+json",
+  }));
+
+export const robotsContent = (noindex = false, preview = isPreviewDeploy()) =>
+  noindex || preview ? "noindex, nofollow" : "index, follow";
+
+export const buildPageHead = ({
+  title,
+  description,
+  path,
+  type = "website",
+  noindex = false,
+  jsonLd,
+  preview = isPreviewDeploy(),
+}: PageHeadOptions): PageHead => {
+  const url = canonicalUrl(path);
+  return {
+    links: [{ href: url, rel: "canonical" }],
+    meta: [
+      { title },
+      { content: description, name: "description" },
+      { content: robotsContent(noindex, preview), name: "robots" },
+      { content: SITE_NAME, property: "og:site_name" },
+      { content: type, property: "og:type" },
+      { content: title, property: "og:title" },
+      { content: description, property: "og:description" },
+      { content: url, property: "og:url" },
+      { content: OG_IMAGE, property: "og:image" },
+      { content: "1200", property: "og:image:width" },
+      { content: "630", property: "og:image:height" },
+      { content: OG_IMAGE_ALT, property: "og:image:alt" },
+      { content: "summary_large_image", name: "twitter:card" },
+      { content: title, name: "twitter:title" },
+      { content: description, name: "twitter:description" },
+      { content: OG_IMAGE, name: "twitter:image" },
+    ],
+    scripts: jsonLdScripts(jsonLd),
+  };
+};
+
+const offer = (url: string) => ({
+  "@type": "AggregateOffer",
+  highPrice: PRICE_RANGE.high.toFixed(2),
+  lowPrice: PRICE_RANGE.low.toFixed(2),
+  priceCurrency: "USD",
+  url,
+});
+
+export const organizationJsonLd = (): JsonLd => ({
+  "@context": "https://schema.org",
+  "@id": `${SITE_URL}/#organization`,
+  "@type": "Organization",
+  logo: LOGO_URL,
+  name: SITE_NAME,
+  url: `${SITE_URL}/`,
+});
+
+export const websiteJsonLd = (): JsonLd => ({
+  "@context": "https://schema.org",
+  "@id": `${SITE_URL}/#website`,
+  "@type": "WebSite",
+  name: SITE_NAME,
+  publisher: { "@id": `${SITE_URL}/#organization` },
+  url: `${SITE_URL}/`,
+});
+
+export const bundleProductJsonLd = (): JsonLd => ({
+  "@context": "https://schema.org",
+  "@type": "Product",
+  brand: { "@type": "Brand", name: SITE_NAME },
+  description:
+    "Custom 3D-printed house numbers and letters, sold as a matching 1 to 5 character address bundle. Choose a UV Glow or non-glow PLA finish, size and typeface, priced per character.",
+  image: OG_IMAGE,
+  name: "Custom 3D-Printed House Number Bundle",
+  offers: offer(`${SITE_URL}/`),
+  url: `${SITE_URL}/`,
+});
+
+export const shopCollectionJsonLd = (): JsonLd => ({
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  description:
+    "Individual 3D-printed house numbers 0 to 9 and letters A to Z in glow-in-the-dark and non-glow finishes.",
+  isPartOf: { "@id": `${SITE_URL}/#website` },
+  name: "Shop Individual House Numbers & Letters",
+  url: `${SITE_URL}/shop`,
+});
+
+const CHARACTER_PATTERN = /^[0-9A-Z]$/iu;
+
+/** Returns the upper-case character for a valid /shop/$id param, or null. */
+export const parseShopCharacter = (id: string): string | null =>
+  CHARACTER_PATTERN.test(id) ? id.toUpperCase() : null;
+
+export const characterKind = (char: string) =>
+  /\d/u.test(char) ? "Number" : "Letter";
+
+export const characterProductJsonLd = (char: string): JsonLd => {
+  const kind = characterKind(char);
+  const url = `${SITE_URL}/shop/${char}`;
+  return {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    brand: { "@type": "Brand", name: SITE_NAME },
+    description: `A custom 3D-printed house ${kind.toLowerCase()} "${char}" in a UV Glow or non-glow PLA finish, with a choice of size and typeface.`,
+    image: OG_IMAGE,
+    name: `Custom 3D House ${kind} "${char}"`,
+    offers: offer(url),
+    url,
+  };
+};
+
+export const shopCharacterHead = (id: string): PageHead => {
+  const char = parseShopCharacter(id);
+  if (!char) {
+    return buildPageHead({
+      description: "This character isn't available in the shop.",
+      noindex: true,
+      path: "/shop",
+      title: `Character not found | ${SITE_NAME}`,
+    });
+  }
+  const kind = characterKind(char);
+  return buildPageHead({
+    description: `Order a custom 3D-printed house ${kind.toLowerCase()} "${char}" in glow-in-the-dark UV Glow or non-glow PLA. Pick a size and typeface, from $${PRICE_RANGE.low.toFixed(2)} to $${PRICE_RANGE.high.toFixed(2)}.`,
+    jsonLd: characterProductJsonLd(char),
+    path: `/shop/${char}`,
+    title: `Custom 3D House ${kind} "${char}" | ${SITE_NAME}`,
+    type: "product",
+  });
+};
+
+/** Head for account, cart and admin pages that must never be indexed. */
+export const privatePageHead = (label: string, path: string): PageHead =>
+  buildPageHead({
+    description: DEFAULT_DESCRIPTION,
+    noindex: true,
+    path,
+    title: `${label} | ${SITE_NAME}`,
+  });
+
+/** Site-wide defaults, favicons and Organization/WebSite JSON-LD for the root route. */
+export const rootHead = (): PageHead => {
+  const page = buildPageHead({
+    description: DEFAULT_DESCRIPTION,
+    jsonLd: [organizationJsonLd(), websiteJsonLd()],
+    path: "/",
+    title: DEFAULT_TITLE,
+  });
+  return {
+    // Child routes add their own canonical link; links are not de-duplicated.
+    links: [
+      { href: "/mark.svg", rel: "icon", type: "image/svg+xml" },
+      { href: "/favicon.ico", rel: "icon", sizes: "32x32" },
+      {
+        href: "/favicon-32x32.png",
+        rel: "icon",
+        sizes: "32x32",
+        type: "image/png",
+      },
+      { href: "/apple-touch-icon.png", rel: "apple-touch-icon" },
+      { href: "/site.webmanifest", rel: "manifest" },
+    ],
+    meta: [
+      { charSet: "utf-8" },
+      { content: "width=device-width, initial-scale=1", name: "viewport" },
+      { content: "#0a0a0a", name: "theme-color" },
+      // Root og:url would be wrong on child pages that omit it, so leave it to routes.
+      ...page.meta.filter(
+        (tag) => !("property" in tag && tag.property === "og:url")
+      ),
+    ],
+    scripts: page.scripts,
+  };
+};

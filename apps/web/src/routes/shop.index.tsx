@@ -3,6 +3,7 @@ import { Flame, Maximize2, ShoppingCart, Type, Layers } from "lucide-react";
 import * as React from "react";
 import { toast } from "sonner";
 
+import { PRICE_RANGE, buildPageHead, shopCollectionJsonLd } from "../lib/seo";
 import type { ColorId, SizeId, FontId, SolidColorId } from "../lib/store";
 import {
   useCart,
@@ -500,4 +501,11 @@ const ShopComponent = () => {
 
 export const Route = createFileRoute("/shop/")({
   component: ShopComponent,
+  head: () =>
+    buildPageHead({
+      description: `Shop individual 3D-printed house numbers 0-9 and letters A-Z. ${COLOR_OPTIONS.length} UV Glow and ${SOLID_COLOR_OPTIONS.length} Envision3D finishes, ${SIZE_OPTIONS.length} sizes, ${FONT_OPTIONS.length} fonts, $${PRICE_RANGE.low.toFixed(2)}-$${PRICE_RANGE.high.toFixed(2)}.`,
+      jsonLd: shopCollectionJsonLd(),
+      path: "/shop",
+      title: "Shop Individual House Numbers & Letters | Glowing House Numbers",
+    }),
 });

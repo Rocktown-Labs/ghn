@@ -1,0 +1,152 @@
+import { describe, expect, it } from "bun:test";
+
+import {
+  PRICE_RANGE,
+  SITE_URL,
+  buildPageHead,
+  canonicalUrl,
+  privatePageHead,
+  rootHead,
+  serializeJsonLd,
+  shopCharacterHead,
+} from "../lib/seo";
+
+type Tag = Record<string, string>;
+const metaValue = (head: { meta: unknown[] }, key: string) =>
+  (head.meta as Tag[]).find((m) => m.name === key || m.property === key)
+    ?.content;
+const canonicalOf = (head: { links: unknown[] }) =>
+  (head.links as Tag[]).find((l) => l.rel === "canonical")?.href;
+
+describe("canonicalUrl", () => {
+  it("normalizes paths onto the production origin", () => {
+    expect(canonicalUrl("/")).toBe(`${SITE_URL}/`);
+    expect(canonicalUrl("")).toBe(`${SITE_URL}/`);
+    expect(canonicalUrl("shop")).toBe(`${SITE_URL}/shop`);
+    expect(canonicalUrl("/shop/")).toBe(`${SITE_URL}/shop`);
+    expect(canonicalUrl("//shop//A?ref=x#top")).toBe(`${SITE_URL}/shop/A`);
+  });
+});
+
+describe("buildPageHead", () => {
+  const head = buildPageHead({
+    description: "Desc",
+    path: "/about/",
+    preview: false,
+    title: "About | Glowing House Numbers",
+  });
+
+  it("emits title, description, canonical and index robots", () => {
+    expect(head.meta).toContainEqual({
+      title: "About | Glowing House Numbers",
+    });
+    expect(metaValue(head, "description")).toBe("Desc");
+    expect(canonicalOf(head)).toBe(`${SITE_URL}/about`);
+    expect(metaValue(head, "robots")).toBe("index, follow");
+  });
+
+  it("emits OpenGraph and Twitter tags", () => {
+    expect(metaValue(head, "og:url")).toBe(`${SITE_URL}/about`);
+    expect(metaValue(head, "og:type")).toBe("website");
+    expect(metaValue(head, "og:image")).toBe(`${SITE_URL}/og-image.png`);
+    expect(metaValue(head, "og:image:width")).toBe("1200");
+    expect(metaValue(head, "og:image:height")).toBe("630");
+    expect(metaValue(head, "og:image:alt")).toBeTruthy();
+    expect(metaValue(head, "twitter:card")).toBe("summary_large_image");
+    expect(metaValue(head, "twitter:title")).toBe(
+      "About | Glowing House Numbers"
+    );
+    expect(metaValue(head, "twitter:image")).toBe(`${SITE_URL}/og-image.png`);
+  });
+
+  it("noindexes preview deploys and private pages", () => {
+    const preview = buildPageHead({
+      description: "d",
+      path: "/",
+      preview: true,
+      title: "t",
+    });
+    expect(metaValue(preview, "robots")).toBe("noindex, nofollow");
+    const priv = buildPageHead({
+      description: "d",
+      noindex: true,
+      path: "/cart",
+      preview: false,
+      title: "t",
+    });
+    expect(metaValue(priv, "robots")).toBe("noindex, nofollow");
+    expect(metaValue(privatePageHead("Cart", "/cart"), "robots")).toBe(
+      "noindex, nofollow"
+    );
+  });
+
+  it("escapes JSON-LD so it cannot break out of the script tag", () => {
+    const evil = { name: "</script><script>alert(1)</script>&" };
+    const out = serializeJsonLd(evil);
+    expect(out).not.toContain("<");
+    expect(out).not.toContain(">");
+    expect(JSON.parse(out)).toEqual(evil);
+    const withLd = buildPageHead({
+      description: "d",
+      jsonLd: evil,
+      path: "/",
+      preview: false,
+      title: "t",
+    });
+    expect(withLd.scripts).toEqual([
+      { children: out, type: "application/ld+json" },
+    ]);
+  });
+});
+
+describe("shopCharacterHead", () => {
+  it("builds a unique product head for a valid character", () => {
+    const head = shopCharacterHead("a");
+    expect(head.meta).toContainEqual({
+      title: 'Custom 3D House Letter "A" | Glowing House Numbers',
+    });
+    expect(canonicalOf(head)).toBe(`${SITE_URL}/shop/A`);
+    expect(metaValue(head, "og:type")).toBe("product");
+    const ld = JSON.parse(head.scripts[0]?.children ?? "{}");
+    expect(ld["@type"]).toBe("Product");
+    expect(ld.offers["@type"]).toBe("AggregateOffer");
+    expect(ld.offers.lowPrice).toBe("7.99");
+    expect(ld.offers.highPrice).toBe("19.99");
+    expect(ld.offers.priceCurrency).toBe("USD");
+    expect(shopCharacterHead("7").meta).toContainEqual({
+      title: 'Custom 3D House Number "7" | Glowing House Numbers',
+    });
+  });
+
+  it("noindexes invalid characters", () => {
+    for (const id of ["AB", "%", "", "10"]) {
+      const head = shopCharacterHead(id);
+      expect(metaValue(head, "robots")).toBe("noindex, nofollow");
+      expect(head.scripts).toHaveLength(0);
+    }
+  });
+});
+
+describe("rootHead", () => {
+  it("includes favicons, manifest, theme color and site JSON-LD", () => {
+    const head = rootHead();
+    const hrefs = (head.links as Tag[]).map((l) => l.href);
+    expect(hrefs).toEqual(
+      expect.arrayContaining([
+        "/mark.svg",
+        "/favicon.ico",
+        "/favicon-32x32.png",
+        "/apple-touch-icon.png",
+        "/site.webmanifest",
+      ])
+    );
+    expect(canonicalOf(head)).toBeUndefined();
+    expect(metaValue(head, "theme-color")).toBe("#0a0a0a");
+    const types = head.scripts.map((s) => JSON.parse(s.children)["@type"]);
+    expect(types).toEqual(["Organization", "WebSite"]);
+  });
+
+  it("derives the price range from the store sizes", () => {
+    expect(PRICE_RANGE).toEqual({ high: 19.99, low: 7.99 });
+  });
+});

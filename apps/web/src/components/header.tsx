@@ -31,32 +31,16 @@ const Header = () => {
               <Link
                 aria-label="GHN – Glowing House Numbers home"
                 to="/"
-                className="flex items-center -space-x-3 group shrink-0"
+                className="flex items-center shrink-0 transition-transform duration-300 hover:scale-105"
               >
-                <div
-                  className="w-10 h-10 rounded-full flex items-center justify-center glow-effect relative overflow-hidden transition-all duration-300 group-hover:scale-105 shadow-[0_0_15px_rgba(161,255,172,0.4)] z-10"
-                  style={{ backgroundColor: "#A1FFAC" }}
-                >
-                  <span className="text-black font-black text-lg relative z-10 tracking-tighter">
-                    G
-                  </span>
-                </div>
-                <div
-                  className="w-10 h-10 rounded-full flex items-center justify-center glow-effect relative overflow-hidden transition-all duration-300 group-hover:scale-105 shadow-[0_0_15px_rgba(241,123,143,0.4)] z-20"
-                  style={{ backgroundColor: "#F17B8F" }}
-                >
-                  <span className="text-white font-black text-lg relative z-10 tracking-tighter">
-                    H
-                  </span>
-                </div>
-                <div
-                  className="w-10 h-10 rounded-full flex items-center justify-center glow-effect relative overflow-hidden transition-all duration-300 group-hover:scale-105 shadow-[0_0_15px_rgba(122,192,233,0.4)] z-30"
-                  style={{ backgroundColor: "#7AC0E9" }}
-                >
-                  <span className="text-black font-black text-lg relative z-10 tracking-tighter">
-                    N
-                  </span>
-                </div>
+                <img
+                  src="/images/ghn-logo.png"
+                  alt="Glowing House Numbers"
+                  width={415}
+                  height={154}
+                  className="h-9 md:h-10 w-auto"
+                  decoding="async"
+                />
               </Link>
 
               {/* Nav Links */}
