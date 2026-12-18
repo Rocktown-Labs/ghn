@@ -16,6 +16,7 @@ import * as React from "react";
 import { toast } from "sonner";
 
 import { authClient } from "../lib/auth-client";
+import { privatePageHead } from "../lib/seo";
 import type { CartItem, ColorId, SolidColorId } from "../lib/store";
 import {
   useCart,
@@ -659,4 +660,5 @@ const CartComponent = () => {
 
 export const Route = createFileRoute("/cart")({
   component: CartComponent,
+  head: () => privatePageHead("Cart", "/cart"),
 });

@@ -16,6 +16,7 @@ import * as React from "react";
 import { toast } from "sonner";
 
 import ThreeNumberCustomizer from "../components/three-number-customizer";
+import { shopCharacterHead } from "../lib/seo";
 import type { ColorId, SizeId, FontId, SolidColorId } from "../lib/store";
 import {
   useCart,
@@ -433,4 +434,5 @@ const ProductDetailComponent = () => {
 
 export const Route = createFileRoute("/shop/$id")({
   component: ProductDetailComponent,
+  head: ({ params }) => shopCharacterHead(params.id),
 });

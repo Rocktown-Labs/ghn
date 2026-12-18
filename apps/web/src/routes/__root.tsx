@@ -8,6 +8,7 @@ import {
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 
 import Header from "../components/header";
+import { rootHead } from "../lib/seo";
 import { CartProvider } from "../lib/store";
 
 import appCss from "../index.css?url";
@@ -47,25 +48,11 @@ const RootDocument = () => (
 export const Route = createRootRouteWithContext<RouterAppContext>()({
   component: RootDocument,
 
-  head: () => ({
-    links: [
-      { href: "/mark.svg", rel: "icon", type: "image/svg+xml" },
-      {
-        href: appCss,
-        rel: "stylesheet",
-      },
-    ],
-    meta: [
-      {
-        charSet: "utf-8",
-      },
-      {
-        content: "width=device-width, initial-scale=1",
-        name: "viewport",
-      },
-      {
-        title: "Glowing House Numbers | Custom numbers and letters",
-      },
-    ],
-  }),
+  head: () => {
+    const head = rootHead();
+    return {
+      ...head,
+      links: [...head.links, { href: appCss, rel: "stylesheet" }],
+    };
+  },
 });

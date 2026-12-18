@@ -3,9 +3,11 @@ import { useState } from "react";
 
 import SignInForm from "@/components/sign-in-form";
 import SignUpForm from "@/components/sign-up-form";
+import { privatePageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/login")({
   component: RouteComponent,
+  head: () => privatePageHead("Sign In", "/login"),
 });
 
 function RouteComponent() {
