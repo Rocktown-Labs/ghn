@@ -57,11 +57,11 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
         name: "viewport",
       },
       {
-        title: "Glowing House Numbers | Custom 3D-Printed House Number Bundles",
+        title: "Glowing House Numbers | 3D-Printed Glow Address Bundles",
       },
       {
         content:
-          "Design a 1 to 5 character 3D-printed house number bundle. Pick glow-in-the-dark UV Glow or 14 solid, matte, and metallic finishes. Free US shipping $50+.",
+          "Design custom 3D-printed house numbers that glow in the dark. Build a 1 to 5 character bundle in 3D with UV Glow or 14 PLA finishes. Free US shipping $50+.",
         name: "description",
       },
     ],

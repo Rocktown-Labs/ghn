@@ -85,9 +85,9 @@ test.describe("Glowing House Numbers eCommerce End-to-End Flow", () => {
     await expect(blueColorButton).toBeVisible();
     await blueColorButton.click();
 
-    // 4. Click Add Launch Bundle to Cart
+    // 4. Click Add Bundle to Cart
     const addBundleButton = page
-      .locator("button:has-text('Add Launch Bundle')")
+      .locator("button:has-text('Add Bundle to Cart')")
       .first();
     await expect(addBundleButton).toBeVisible();
     await addBundleButton.click();

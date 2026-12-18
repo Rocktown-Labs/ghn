@@ -11,7 +11,7 @@ import {
 import * as React from "react";
 import { toast } from "sonner";
 
-import LaunchBundleInfo from "../components/launch-bundle-info";
+import BundleInfo from "../components/bundle-info";
 import ThreeNumberCustomizer from "../components/three-number-customizer";
 import { SHIPPING_THRESHOLD } from "../lib/shipping";
 import type { ColorId, SizeId, FontId, SolidColorId } from "../lib/store";
@@ -29,8 +29,6 @@ import {
   SOLID_SIZES,
   SOLID_SIZE_OPTIONS,
 } from "../lib/store";
-
-const TOTAL_FINISH_COUNT = COLOR_OPTIONS.length + SOLID_COLOR_OPTIONS.length;
 
 const HomeComponent = () => {
   const { addToCart, getTotalPrice } = useCart();
@@ -115,7 +113,7 @@ const HomeComponent = () => {
       : COLOR_OPTIONS.find((c) => c.id === activeColor)?.name || activeColor;
 
     addToCart(itemConfig, 1);
-    toast.success(`Added Launch Bundle "${digits.trim()}" to your cart.`, {
+    toast.success(`Added "${digits.trim()}" bundle to your cart.`, {
       description: `${FONTS[activeFont].name} • ${sizeName} • ${colorLabel}`,
       style: {
         border: `1px solid ${activeHex}40`,
@@ -134,17 +132,17 @@ const HomeComponent = () => {
       {/* HERO SECTION */}
       <section className="relative max-w-7xl mx-auto px-6 pt-6 md:pt-12 text-center select-none">
         <h1 className="text-4xl md:text-5xl font-semibold tracking-tight mb-3">
-          Build your custom 3D-printed house number bundle
+          3D-printed house numbers that glow in the dark
         </h1>
         <p className="text-neutral-300 max-w-2xl mx-auto leading-relaxed mb-4">
-          Configure 1 to 5 matching numbers or letters in glow-in-the-dark UV
-          Glow or {SOLID_COLOR_OPTIONS.length} non-glow finishes. Preview the
-          wall spacing in 3D, then add your Launch Bundle to cart.
+          Build a matching 1 to 5 character address bundle right here. Pick a UV
+          Glow color or a solid, matte, or metallic finish, preview it on wall
+          spacers in 3D, and add the whole set to cart.
         </p>
         <p className="text-xs font-medium tracking-wide text-neutral-400 mb-8">
-          {TOTAL_FINISH_COUNT} finishes · {FONT_OPTIONS.length} typefaces ·{" "}
-          {SIZE_OPTIONS.length} sizes · Free US shipping at $
-          {SHIPPING_THRESHOLD}+
+          {COLOR_OPTIONS.length} UV Glow colors · {SOLID_COLOR_OPTIONS.length}{" "}
+          solid, matte, and metallic finishes · {FONT_OPTIONS.length} typefaces
+          · Free US shipping at ${SHIPPING_THRESHOLD}+
         </p>
       </section>
 
@@ -245,8 +243,8 @@ const HomeComponent = () => {
                 className="w-full bg-neutral-950 border border-neutral-800 text-white font-extrabold text-2xl px-4 py-4 rounded-xl focus:outline-none focus:ring-1 focus:ring-white transition-all tracking-widest text-center uppercase shadow-inner"
               />
               <p className="text-[10px] text-neutral-400 mt-2 leading-relaxed">
-                Enter 1 to 5 numbers or letters for your Launch Bundle (for
-                example, 42, 102A, or SHED).
+                Enter 1 to 5 numbers or letters for your bundle (for example,
+                42, 102A, or SHED).
               </p>
             </div>
           </div>
@@ -379,7 +377,7 @@ const HomeComponent = () => {
             <div className="flex justify-between items-center gap-4 bg-neutral-950 p-4 rounded-xl border border-neutral-800">
               <div>
                 <span className="text-[10px] font-extrabold uppercase text-neutral-400 tracking-widest block mb-0.5 select-none">
-                  Launch Bundle Total
+                  Bundle Total
                 </span>
                 <span className="text-xs text-neutral-400">
                   {charCount} character{charCount === 1 ? "" : "s"} in{" "}
@@ -402,13 +400,13 @@ const HomeComponent = () => {
               className="w-full bg-white hover:bg-neutral-200 text-black py-4 px-6 rounded-xl font-black text-sm uppercase tracking-widest flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-[0.98] shadow-[0_4px_25px_rgba(255,255,255,0.15)]"
             >
               <ShoppingCart className="h-4 w-4" />
-              Add Launch Bundle • ${totalPrice.toFixed(2)}
+              Add Bundle to Cart • ${totalPrice.toFixed(2)}
             </button>
           </div>
         </div>
       </section>
 
-      <LaunchBundleInfo />
+      <BundleInfo />
     </div>
   );
 };
