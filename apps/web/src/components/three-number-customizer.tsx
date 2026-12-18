@@ -87,8 +87,8 @@ export default function ThreeNumberCustomizer({
     }
 
     const container = mountRef.current;
-    const width = container.clientWidth;
-    const height = container.clientHeight || 400;
+    const width = container.clientWidth || 320;
+    const height = container.clientHeight || 180;
 
     // 1. Scene Setup
     const scene = new THREE.Scene();
@@ -98,10 +98,7 @@ export default function ThreeNumberCustomizer({
     const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
     const wallZ = -0.28;
     let span = 1;
-    const fitCamera = () => {
-      camera.position.z = Math.max(2.55, span / (0.57 * camera.aspect) + 0.38);
-    };
-    fitCamera();
+    let glyphHeight = 1;
 
     // 3. Renderer Setup
     const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
@@ -148,6 +145,16 @@ export default function ThreeNumberCustomizer({
     scene.add(productGroup);
     productGroup.add(wallMesh);
 
+    const fitCamera = () => {
+      const vFov = THREE.MathUtils.degToRad(camera.fov);
+      const halfTan = Math.tan(vFov / 2);
+      const fitH = (glyphHeight * 1.48) / (2 * halfTan);
+      const fitW = (span * 1.35) / (2 * halfTan * camera.aspect);
+      camera.position.z = Math.max(2.55, fitH + 0.45, fitW + 0.45);
+      productGroup.position.y = container.clientHeight < 260 ? 0.08 : 0.04;
+    };
+    fitCamera();
+
     let halo: THREE.CanvasTexture | null = null;
     // 6. Materials
     // Metallic stainless steel material for the stand-off spacers/studs
@@ -190,6 +197,7 @@ export default function ThreeNumberCustomizer({
       const center = bounds.getCenter(new THREE.Vector3());
       const rear = bounds.min.z - center.z;
       span = bounds.max.x - bounds.min.x;
+      glyphHeight = bounds.max.y - bounds.min.y;
       fitCamera();
       textGeometry.center();
       if (!isSolid) {
@@ -393,7 +401,10 @@ export default function ThreeNumberCustomizer({
         return;
       }
       const w = mountRef.current.clientWidth;
-      const h = mountRef.current.clientHeight || 400;
+      const h = mountRef.current.clientHeight;
+      if (w <= 0 || h <= 0) {
+        return;
+      }
 
       camera.aspect = w / h;
       fitCamera();
@@ -402,11 +413,14 @@ export default function ThreeNumberCustomizer({
       redraw.current?.();
     };
 
+    const resizeObserver = new ResizeObserver(handleResize);
+    resizeObserver.observe(container);
     window.addEventListener("resize", handleResize);
 
     // Memory Disposals
     return () => {
       disposed = true;
+      resizeObserver.disconnect();
       window.removeEventListener("resize", handleResize);
       container.removeEventListener("mousedown", handleMouseDown);
       window.removeEventListener("mousemove", handleMouseMove);
@@ -440,14 +454,14 @@ export default function ThreeNumberCustomizer({
   }, [digits, color, size, font, hexColor, activeFontPath, isSolid, line]);
 
   return (
-    <div className="relative w-full h-[400px] bg-neutral-950/40 backdrop-blur-sm rounded-3xl border border-white/5 overflow-hidden flex items-center justify-center cursor-grab active:cursor-grabbing group">
+    <div className="relative w-full h-[180px] sm:h-[240px] lg:h-[420px] bg-neutral-950/40 backdrop-blur-sm rounded-2xl sm:rounded-3xl border border-white/5 overflow-hidden flex items-center justify-center cursor-grab active:cursor-grabbing group">
       {/* Three.js canvas hook */}
       <div
         ref={mountRef}
         className="absolute inset-0 w-full h-full touch-pan-y"
       />
 
-      <div className="absolute inset-x-0 bottom-4 flex justify-center gap-1">
+      <div className="absolute inset-x-0 bottom-2 flex justify-center gap-1">
         {(
           [
             ["Front", 0],
@@ -463,7 +477,7 @@ export default function ThreeNumberCustomizer({
               mouseState.current.targetRotY = angle;
               redraw.current?.();
             }}
-            className="rounded-lg bg-neutral-950/85 px-4 py-2 text-xs font-medium text-white hover:bg-neutral-700 focus-visible:outline-white"
+            className="rounded-lg bg-neutral-950/85 px-3 py-1.5 text-[11px] font-medium text-white hover:bg-neutral-700 focus-visible:outline-white cursor-pointer"
           >
             {title}
           </button>

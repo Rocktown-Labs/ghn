@@ -65,7 +65,7 @@ const SOLID_MAX_PRICE = Math.max(...SOLID_PRICES).toFixed(2);
 const GLOW_COLOR_LIST = COLOR_OPTIONS.map((color) => color.name).join(", ");
 
 const BundleInfo = () => (
-  <div className="max-w-7xl mx-auto px-6 mt-20 space-y-20">
+  <div className="max-w-7xl mx-auto px-4 sm:px-6 mt-14 sm:mt-20 space-y-14 sm:space-y-20">
     {/* Section 1: What You Get */}
     <section className="border-t border-white/10 pt-14 grid grid-cols-1 md:grid-cols-12 gap-8">
       <div className="md:col-span-5">
@@ -111,11 +111,11 @@ const BundleInfo = () => (
           </p>
           <ul className="space-y-2 pt-2 border-t border-white/10 text-sm text-neutral-200">
             {ORDERED_GLOW_SIZES.map((size) => (
-              <li key={size.id} className="flex justify-between">
+              <li key={size.id} className="flex justify-between gap-2">
                 <span className="text-neutral-400">
                   {size.name} ({size.dimensions})
                 </span>
-                <span className="font-semibold">
+                <span className="font-semibold shrink-0">
                   ${size.price.toFixed(2)} per character
                 </span>
               </li>
@@ -139,11 +139,11 @@ const BundleInfo = () => (
           </p>
           <ul className="space-y-2 pt-2 border-t border-white/10 text-sm text-neutral-200">
             {ORDERED_SOLID_SIZES.map((size) => (
-              <li key={size.id} className="flex justify-between">
+              <li key={size.id} className="flex justify-between gap-2">
                 <span className="text-neutral-400">
                   {size.name} ({size.dimensions})
                 </span>
-                <span className="font-semibold">
+                <span className="font-semibold shrink-0">
                   ${size.price.toFixed(2)} per character
                 </span>
               </li>
