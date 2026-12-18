@@ -61,7 +61,7 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
       },
       {
         content:
-          "Design a 1 to 5 character 3D-printed house number Launch Bundle. Choose glow-in-the-dark UV Glow or 14 solid, matte, and metallic finishes. Free US shipping at $50+.",
+          "Design a 1 to 5 character 3D-printed house number bundle. Pick glow-in-the-dark UV Glow or 14 solid, matte, and metallic finishes. Free US shipping $50+.",
         name: "description",
       },
     ],

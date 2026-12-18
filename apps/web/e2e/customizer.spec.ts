@@ -10,7 +10,7 @@ test.describe("Glowing House Numbers eCommerce End-to-End Flow", () => {
     page,
   }) => {
     // Assert page title contains branding
-    await expect(page).toHaveTitle(/Glowing House Numbers/);
+    await expect(page).toHaveTitle(/Glowing House Numbers/u);
 
     // Verify main header logo circles exist
     const logoGroup = page.locator("header a").first();
@@ -60,7 +60,7 @@ test.describe("Glowing House Numbers eCommerce End-to-End Flow", () => {
     // 7. Verify Sonner success toast feedback flashes
     const toast = page.locator("div[data-sonner-toast]");
     await expect(toast).toBeVisible();
-    await expect(toast).toContainText(/Added custom/);
+    await expect(toast).toContainText(/Added custom/u);
 
     // 8. Verify Header Cart Counter badge displays '1'
     const cartCounter = page.locator("header span").first();
@@ -85,9 +85,9 @@ test.describe("Glowing House Numbers eCommerce End-to-End Flow", () => {
     await expect(blueColorButton).toBeVisible();
     await blueColorButton.click();
 
-    // 4. Click Add Custom Bundle to Cart
+    // 4. Click Add Launch Bundle to Cart
     const addBundleButton = page
-      .locator("button:has-text('Add Custom Bundle')")
+      .locator("button:has-text('Add Launch Bundle')")
       .first();
     await expect(addBundleButton).toBeVisible();
     await addBundleButton.click();
@@ -95,7 +95,7 @@ test.describe("Glowing House Numbers eCommerce End-to-End Flow", () => {
     // 5. Navigate to the Cart page via header
     const cartLink = page.locator("header a[href='/cart']").first();
     await cartLink.click();
-    await expect(page).toHaveURL(/.*\/cart/);
+    await expect(page).toHaveURL(/.*\/cart/u);
 
     // 6. Assert Cart Item displays bundle configuration details
     await expect(page.locator("h4")).toContainText('Digits: "204C"');
