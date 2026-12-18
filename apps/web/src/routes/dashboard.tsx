@@ -2,6 +2,7 @@ import { Button } from "@ghn/ui/components/button";
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 
 import { getUser } from "@/functions/get-user";
+import { privatePageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/dashboard")({
   beforeLoad: async () => {
@@ -9,6 +10,7 @@ export const Route = createFileRoute("/dashboard")({
     return { session };
   },
   component: RouteComponent,
+  head: () => privatePageHead("Your Account", "/dashboard"),
   loader: async ({ context }) => {
     if (!context.session) {
       throw redirect({

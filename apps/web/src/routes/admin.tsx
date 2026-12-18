@@ -10,6 +10,7 @@ import { LogOut, LayoutDashboard, ArrowLeft } from "lucide-react";
 
 import { getUser } from "@/functions/get-user";
 import { authClient } from "@/lib/auth-client";
+import { privatePageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/admin")({
   beforeLoad: async () => {
@@ -17,6 +18,7 @@ export const Route = createFileRoute("/admin")({
     return { session };
   },
   component: AdminLayoutComponent,
+  head: () => privatePageHead("Admin", "/admin"),
   loader: async ({ context }) => {
     if (!context.session) {
       throw redirect({

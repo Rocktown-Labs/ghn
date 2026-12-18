@@ -14,6 +14,7 @@ import { ColorGrid } from "../components/color-grid";
 import { characterInCart, itemHex } from "../lib/cart-presence";
 import { productSummary } from "../lib/product-summary";
 import type { SizeId, FontId } from "../lib/store";
+import { shopCollectionHead } from "../lib/seo";
 import {
   generateConfigId,
   useCart,
@@ -558,4 +559,5 @@ const ShopComponent = () => {
 
 export const Route = createFileRoute("/shop/")({
   component: ShopComponent,
+  head: () => shopCollectionHead(),
 });
