@@ -117,14 +117,6 @@ const HomeComponent = () => {
 
   return (
     <div className="relative min-h-screen bg-neutral-950 text-white pb-24">
-      {/* Background Glow Aura */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-[420px] overflow-hidden">
-        <div
-          className="absolute top-12 left-1/2 -translate-x-1/2 w-80 sm:w-96 h-80 sm:h-96 rounded-full blur-[160px] opacity-15 transition-colors duration-1000"
-          style={{ backgroundColor: activeHex }}
-        />
-      </div>
-
       {/* HERO SECTION */}
       <section className="relative max-w-7xl mx-auto px-4 sm:px-6 pt-2 pb-2 md:pt-8 md:pb-5 text-center select-none">
         <h1 className="text-2xl sm:text-4xl lg:text-5xl font-semibold tracking-tight leading-[1.1]">
