@@ -16,8 +16,10 @@ export const LOGO_URL = `${SITE_URL}/favicon-512x512.png`;
 
 export const DEFAULT_TITLE =
   "Glowing House Numbers | 3D-Printed Glow Address Bundles";
-export const DEFAULT_DESCRIPTION =
-  `Design custom 3D-printed house numbers that glow in the dark. Build a 1 to 5 character bundle in 3D with UV Glow or 14 PLA finishes. Free US shipping $${SHIPPING_THRESHOLD}+.`;
+/** Most characters in one bundle (matches `digits.max(5)` in CustomPrintConfigSchema). */
+export const MAX_BUNDLE_CHARACTERS = 5;
+
+export const DEFAULT_DESCRIPTION = `Design custom 3D-printed house numbers that glow in the dark. Build a 1 to ${MAX_BUNDLE_CHARACTERS} character bundle in 3D with UV Glow or ${SOLID_COLOR_OPTIONS.length} PLA finishes. Free US shipping $${SHIPPING_THRESHOLD}+.`;
 
 const ALL_PRICES = [...SIZE_OPTIONS, ...SOLID_SIZE_OPTIONS].map(
   (size) => size.price
@@ -63,6 +65,8 @@ export interface PageHeadOptions {
   type?: "website" | "product";
   noindex?: boolean;
   jsonLd?: JsonLd | JsonLd[];
+  /** Set false to omit the canonical link (e.g. noindexed variant URLs). */
+  canonical?: boolean;
   /** Overrides preview detection, used by tests. */
   preview?: boolean;
 }
@@ -105,11 +109,12 @@ export const buildPageHead = ({
   type = "website",
   noindex = false,
   jsonLd,
+  canonical = true,
   preview = isPreviewDeploy(),
 }: PageHeadOptions): PageHead => {
   const url = canonicalUrl(path);
   return {
-    links: [{ href: url, rel: "canonical" }],
+    links: canonical ? [{ href: url, rel: "canonical" }] : [],
     meta: [
       { title },
       { content: description, name: "description" },
@@ -132,9 +137,9 @@ export const buildPageHead = ({
   };
 };
 
-const offer = (url: string) => ({
+const offer = (url: string, maxCharacters = 1) => ({
   "@type": "AggregateOffer",
-  highPrice: PRICE_RANGE.high.toFixed(2),
+  highPrice: (PRICE_RANGE.high * maxCharacters).toFixed(2),
   lowPrice: PRICE_RANGE.low.toFixed(2),
   priceCurrency: "USD",
   url,
@@ -166,7 +171,7 @@ export const bundleProductJsonLd = (): JsonLd => ({
     "Custom 3D-printed house numbers and letters, sold as a matching 1 to 5 character address bundle. Choose a UV Glow or non-glow PLA finish, size and typeface, priced per character.",
   image: OG_IMAGE,
   name: "Custom 3D-Printed House Number Bundle",
-  offers: offer(`${SITE_URL}/`),
+  offers: offer(`${SITE_URL}/`, MAX_BUNDLE_CHARACTERS),
   url: `${SITE_URL}/`,
 });
 
@@ -180,7 +185,14 @@ export const shopCollectionJsonLd = (): JsonLd => ({
   url: `${SITE_URL}/shop`,
 });
 
-const CHARACTER_PATTERN = /^[0-9A-Z]$/iu;
+/** Every character sold on its own /shop/$id page (0-9 then A-Z). */
+export const SHOP_CHARACTERS = [
+  ..."0123456789",
+  ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+] as const;
+
+// ASCII only: no `i` flag, so Unicode case folds such as the Kelvin sign never match.
+const CHARACTER_PATTERN = /^[0-9A-Za-z]$/u;
 
 /** Returns the upper-case character for a valid /shop/$id param, or null. */
 export const parseShopCharacter = (id: string): string | null =>
@@ -207,11 +219,13 @@ export const characterProductJsonLd = (char: string): JsonLd => {
 export const shopCharacterHead = (id: string): PageHead => {
   const char = parseShopCharacter(id);
   if (!char) {
+    // Non-canonical variant URL: keep it out of the index without pointing a canonical elsewhere.
     return buildPageHead({
-      description: "This character isn't available in the shop.",
+      canonical: false,
+      description: `Shop individual 3D-printed house numbers and letters at ${SITE_NAME}.`,
       noindex: true,
       path: "/shop",
-      title: `Character not found | ${SITE_NAME}`,
+      title: `Shop House Numbers & Letters | ${SITE_NAME}`,
     });
   }
   const kind = characterKind(char);
@@ -230,7 +244,7 @@ export const shopCollectionHead = (): PageHead =>
     description: `Shop individual 3D-printed house numbers 0-9 and letters A-Z. ${COLOR_OPTIONS.length} UV Glow and ${SOLID_COLOR_OPTIONS.length} Envision3D finishes, ${SIZE_OPTIONS.length} sizes, ${FONT_OPTIONS.length} fonts, $${PRICE_RANGE.low.toFixed(2)}-$${PRICE_RANGE.high.toFixed(2)}.`,
     jsonLd: shopCollectionJsonLd(),
     path: "/shop",
-    title: "Shop Individual House Numbers & Letters | Glowing House Numbers",
+    title: `Shop Individual House Numbers & Letters | ${SITE_NAME}`,
   });
 
 /** Head for account, cart and admin pages that must never be indexed. */

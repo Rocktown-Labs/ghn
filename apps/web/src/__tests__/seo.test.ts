@@ -1,9 +1,12 @@
 import { describe, expect, it } from "bun:test";
+import { readFileSync } from "node:fs";
 
 import {
   PRICE_RANGE,
+  SHOP_CHARACTERS,
   SITE_URL,
   buildPageHead,
+  bundleProductJsonLd,
   canonicalUrl,
   privatePageHead,
   rootHead,
@@ -119,9 +122,10 @@ describe("shopCharacterHead", () => {
   });
 
   it("noindexes invalid characters", () => {
-    for (const id of ["AB", "%", "", "10"]) {
+    for (const id of ["AB", "%", "", "10", "\u212A", "\u017F"]) {
       const head = shopCharacterHead(id);
       expect(metaValue(head, "robots")).toBe("noindex, nofollow");
+      expect(canonicalOf(head)).toBeUndefined();
       expect(head.scripts).toHaveLength(0);
     }
   });
@@ -148,5 +152,34 @@ describe("rootHead", () => {
 
   it("derives the price range from the store sizes", () => {
     expect(PRICE_RANGE).toEqual({ high: 19.99, low: 7.99 });
+    const offers = bundleProductJsonLd().offers as Tag;
+    expect(offers.lowPrice).toBe("7.99");
+    expect(offers.highPrice).toBe("99.95");
+  });
+});
+
+describe("sitemap.xml", () => {
+  const xml = readFileSync(
+    new URL("../../public/sitemap.xml", import.meta.url),
+    "utf-8"
+  );
+  const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/gu)].map((m) => m[1]);
+
+  it("lists the static pages and every shop character exactly once", () => {
+    const expected = [
+      `${SITE_URL}/`,
+      `${SITE_URL}/shop`,
+      `${SITE_URL}/about`,
+      ...SHOP_CHARACTERS.map((c) => `${SITE_URL}/shop/${c}`),
+    ];
+    expect(locs.toSorted()).toEqual(expected.toSorted());
+    expect(SHOP_CHARACTERS).toHaveLength(36);
+  });
+
+  it("only lists URLs whose head is indexable and self-canonical", () => {
+    for (const loc of locs.filter((l) => l?.includes("/shop/"))) {
+      const id = loc?.split("/").pop() ?? "";
+      expect(canonicalOf(shopCharacterHead(id))).toBe(loc);
+    }
   });
 });

@@ -29,7 +29,6 @@ const Header = () => {
             <div className="flex items-center justify-between">
               {/* Logo: G H N circles overlapping */}
               <Link
-                aria-label="GHN – Glowing House Numbers home"
                 to="/"
                 className="flex items-center shrink-0 transition-transform duration-300 hover:scale-105"
               >
@@ -38,7 +37,7 @@ const Header = () => {
                   alt="Glowing House Numbers"
                   width={415}
                   height={154}
-                  className="h-9 md:h-10 w-auto"
+                  className="h-10 w-auto"
                   decoding="async"
                 />
               </Link>

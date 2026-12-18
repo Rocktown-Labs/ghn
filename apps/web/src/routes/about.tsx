@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 
-import { buildPageHead } from "../lib/seo";
+import { SITE_NAME, buildPageHead } from "../lib/seo";
 
 const AboutComponent = () => (
   <main className="mx-auto max-w-5xl px-6 py-14 text-white">
@@ -50,6 +50,6 @@ export const Route = createFileRoute("/about")({
       description:
         "Why Glowing House Numbers 3D-prints each character on its own, how the stand-off mount is designed, and where testing stands today.",
       path: "/about",
-      title: "About | Glowing House Numbers",
+      title: `About | ${SITE_NAME}`,
     }),
 });
