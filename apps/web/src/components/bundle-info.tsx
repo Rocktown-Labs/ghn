@@ -27,10 +27,23 @@ const HOW_IT_WORKS_STEPS = [
   },
 ] as const;
 
-const ORDERED_GLOW_SIZES = [...SIZE_OPTIONS].toSorted((a, b) => a.price - b.price);
-const ORDERED_SOLID_SIZES = [...SOLID_SIZE_OPTIONS].toSorted(
-  (a, b) => a.price - b.price
-);
+const sortByPrice = <T extends { readonly price: number }>(
+  items: readonly T[]
+): T[] => {
+  const result: T[] = [];
+  for (const item of items) {
+    const idx = result.findIndex((existing) => item.price < existing.price);
+    if (idx === -1) {
+      result.push(item);
+    } else {
+      result.splice(idx, 0, item);
+    }
+  }
+  return result;
+};
+
+const ORDERED_GLOW_SIZES = sortByPrice(SIZE_OPTIONS);
+const ORDERED_SOLID_SIZES = sortByPrice(SOLID_SIZE_OPTIONS);
 
 const BASIC_SOLID_COUNT = SOLID_COLOR_OPTIONS.filter(
   (c) => c.category === "Solids"
