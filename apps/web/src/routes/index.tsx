@@ -62,6 +62,16 @@ const HomeComponent = () => {
   const projectedCartTotal = totalPrice + (mounted ? getTotalPrice() : 0);
   const freeShippingRemaining = getFreeShippingRemaining(projectedCartTotal);
 
+  const shippingMessage =
+    freeShippingRemaining === null
+      ? "Qualifies for free US shipping"
+      : `Add $${freeShippingRemaining.toFixed(2)} more to your cart for free US shipping`;
+  const unit = charCount === 1 ? "character" : "characters";
+  const bundleSummary =
+    charCount === 0
+      ? "Enter 1 to 5 characters"
+      : `${charCount} ${unit} in ${sizeName} · ${shippingMessage}`;
+
   const handleCategoryChange = (
     cat: "Glow" | "Solids" | "Mattes" | "Metallics"
   ) => {
@@ -130,7 +140,7 @@ const HomeComponent = () => {
         className="scroll-mt-28 max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start"
       >
         {/* LEFT COLUMN: Sticky Live 3D Preview */}
-        <div className="sticky top-0 z-30 -mx-4 sm:-mx-6 px-4 sm:px-6 pt-2 pb-2.5 bg-neutral-950/92 backdrop-blur-xl border-b border-white/10 lg:col-span-7 lg:sticky lg:top-28 lg:mx-0 lg:p-0 lg:bg-transparent lg:backdrop-blur-none lg:border-b-0 flex flex-col gap-3">
+        <div className="sticky top-0 md:top-24 z-30 -mx-4 sm:-mx-6 px-4 sm:px-6 pt-2 pb-2.5 bg-neutral-950/92 backdrop-blur-xl border-b border-white/10 lg:col-span-7 lg:sticky lg:top-28 lg:mx-0 lg:p-0 lg:bg-transparent lg:backdrop-blur-none lg:border-b-0 flex flex-col gap-3">
           <div className="relative">
             {mounted ? (
               <ThreeNumberCustomizer
@@ -362,17 +372,7 @@ const HomeComponent = () => {
                   Bundle Total
                 </span>
                 <span className="text-xs text-neutral-400">
-                  {charCount === 0 ? (
-                    "Enter 1 to 5 characters"
-                  ) : (
-                    <>
-                      {charCount} character{charCount === 1 ? "" : "s"} in{" "}
-                      {sizeName} ·{" "}
-                      {freeShippingRemaining === null
-                        ? "Qualifies for free US shipping"
-                        : `Add $${freeShippingRemaining.toFixed(2)} more to your cart for free US shipping`}
-                    </>
-                  )}
+                  {bundleSummary}
                 </span>
               </div>
               <span

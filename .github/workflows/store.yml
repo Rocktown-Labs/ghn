@@ -127,7 +127,7 @@ jobs:
           EMAIL_TOKEN: ${{ secrets.EMAIL_TOKEN }}
           EMAIL_ACCOUNT_ID: ${{ vars.EMAIL_ACCOUNT_ID }}
           EMAIL_FROM: ${{ vars.EMAIL_FROM }}
-          LIVE_CHECKOUT: ${{ vars.LIVE_CHECKOUT || 'disabled' }}
+          LIVE_CHECKOUT: disabled # Keep closed until staging and launch approval.
           BUNDLE_LIMIT: ${{ vars.BUNDLE_LIMIT || '100' }}
         run: |
           : "${CLOUDFLARE_API_TOKEN:?Set the Cloudflare deployment secret}"
