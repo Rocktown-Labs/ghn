@@ -11,18 +11,16 @@ import * as React from "react";
 import { toast } from "sonner";
 
 import { ColorGrid } from "../components/color-grid";
-import { characterInCart } from "../lib/cart-presence";
+import { characterInCart, itemHex } from "../lib/cart-presence";
 import { productSummary } from "../lib/product-summary";
-import type { ColorId, SizeId, FontId, SolidColorId } from "../lib/store";
+import type { SizeId, FontId } from "../lib/store";
 import {
   generateConfigId,
   useCart,
   SIZE_OPTIONS,
   FONTS,
   FONT_OPTIONS,
-  HEX_COLORS,
   SIZES,
-  SOLID_HEX_COLORS,
   SOLID_SIZES,
   SOLID_SIZE_OPTIONS,
 } from "../lib/store";
@@ -59,7 +57,10 @@ const letters = [
 
 const ShopComponent = () => {
   const { addToCart, cart } = useCart();
-  const [justAdded, setJustAdded] = React.useState<string | null>(null);
+  const [justAdded, setJustAdded] = React.useState<{
+    char: string;
+    at: number;
+  } | null>(null);
   React.useEffect(() => {
     if (!justAdded) {
       return;
@@ -67,6 +68,13 @@ const ShopComponent = () => {
     const timer = window.setTimeout(() => setJustAdded(null), 1400);
     return () => window.clearTimeout(timer);
   }, [justAdded]);
+  const inCartByChar = React.useMemo(
+    () =>
+      new Map(
+        [...numbers, ...letters].map((c) => [c, characterInCart(cart, c)])
+      ),
+    [cart]
+  );
 
   const [globalCategory, setGlobalCategory] = React.useState<
     "Glow" | "Solids" | "Mattes" | "Metallics"
@@ -169,13 +177,9 @@ const ShopComponent = () => {
     };
 
     addToCart(itemConfig, 1);
-    setJustAdded(char);
+    setJustAdded({ at: Date.now(), char });
 
-    const activeHex =
-      config.line === "ghn"
-        ? HEX_COLORS[config.color as ColorId] || HEX_COLORS.green
-        : SOLID_HEX_COLORS[config.color as SolidColorId] ||
-          SOLID_HEX_COLORS.white;
+    const activeHex = itemHex(config.line, config.color);
 
     toast.success(`Added to cart · ${FONTS[config.font].name}`, {
       description: productSummary({ ...config, digits: char }),
@@ -260,18 +264,14 @@ const ShopComponent = () => {
           const config = getCardConfig(char);
           const isLetter = /^[A-Z]$/u.test(char);
 
-          const activeHex =
-            config.line === "ghn"
-              ? HEX_COLORS[config.color as ColorId] || HEX_COLORS.green
-              : SOLID_HEX_COLORS[config.color as SolidColorId] ||
-                SOLID_HEX_COLORS.white;
+          const activeHex = itemHex(config.line, config.color);
 
           const activePrice =
             config.line === "ghn"
               ? SIZES[config.size].price
               : SOLID_SIZES[config.size].price;
 
-          const inCart = characterInCart(cart, char);
+          const inCart = inCartByChar.get(char) ?? { total: 0, variants: [] };
           const currentId = generateConfigId({
             color: config.color,
             digits: char,
@@ -282,7 +282,7 @@ const ShopComponent = () => {
           });
           const currentQty =
             inCart.variants.find((v) => v.id === currentId)?.quantity ?? 0;
-          const flashing = justAdded === char;
+          const flashing = justAdded?.char === char;
 
           return (
             <div
@@ -316,9 +316,14 @@ const ShopComponent = () => {
                     }}
                   />
 
+                  <span aria-live="polite" className="sr-only">
+                    {inCart.total > 0
+                      ? `${isLetter ? "Letter" : "Number"} ${char}: ${inCart.total} in cart`
+                      : ""}
+                  </span>
                   {inCart.total > 0 && (
                     <span
-                      aria-live="polite"
+                      aria-hidden="true"
                       className={`absolute top-2.5 right-2.5 z-10 inline-flex items-center gap-1 rounded-full bg-emerald-400 text-black text-[10px] font-black uppercase tracking-wider px-2 py-1 shadow-lg ${
                         flashing ? "animate-bounce" : ""
                       }`}
@@ -328,8 +333,8 @@ const ShopComponent = () => {
                     </span>
                   )}
                   {inCart.variants.length > 0 && (
-                    <span className="absolute bottom-2.5 left-2.5 z-10 flex items-center gap-1.5 rounded-full bg-black/60 border border-white/10 px-2 py-1">
-                      {inCart.variants.map((v) => (
+                    <span className="absolute bottom-2.5 left-2.5 right-2.5 z-10 flex w-fit max-w-[calc(100%-1.25rem)] flex-wrap items-center gap-1.5 rounded-xl bg-black/60 border border-white/10 px-2 py-1">
+                      {inCart.variants.slice(0, 5).map((v) => (
                         <span
                           key={v.id}
                           title={`${v.label} × ${v.quantity}`}
@@ -346,6 +351,11 @@ const ShopComponent = () => {
                           ×{v.quantity}
                         </span>
                       ))}
+                      {inCart.variants.length > 5 && (
+                        <span className="text-[10px] font-bold text-neutral-300 font-mono">
+                          +{inCart.variants.length - 5}
+                        </span>
+                      )}
                     </span>
                   )}
 

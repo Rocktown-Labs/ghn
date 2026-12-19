@@ -25,7 +25,7 @@ export const ColorGrid = ({
         <button
           key={c.id}
           type="button"
-          aria-label={c.name}
+          aria-label={inCart.includes(c.id) ? `${c.name} (in cart)` : c.name}
           aria-pressed={value === c.id}
           title={inCart.includes(c.id) ? `${c.name} (in cart)` : c.name}
           onClick={() => onChange(c.id)}
@@ -36,7 +36,10 @@ export const ColorGrid = ({
             className={`relative size-9 sm:size-10 rounded-full border border-white/20 ${value === c.id ? "ring-2 ring-white ring-offset-2 ring-offset-neutral-900" : ""}`}
           >
             {inCart.includes(c.id) && (
-              <span className="absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full bg-emerald-400 text-[9px] font-black text-black">
+              <span
+                aria-hidden="true"
+                className="absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full bg-emerald-400 text-[9px] font-black text-black"
+              >
                 ✓
               </span>
             )}
