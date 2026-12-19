@@ -5,19 +5,18 @@ import * as React from "react";
 import { toast } from "sonner";
 
 import BundleInfo from "../components/bundle-info";
+import { ColorGrid } from "../components/color-grid";
 import ThreeNumberCustomizer from "../components/three-number-customizer";
+import { productSummary } from "../lib/product-summary";
 import { getFreeShippingRemaining, SHIPPING_THRESHOLD } from "../lib/shipping";
 import type { ColorId, SizeId, FontId, SolidColorId } from "../lib/store";
 import {
   useCart,
-  COLOR_OPTIONS,
   SIZE_OPTIONS,
   FONT_OPTIONS,
   HEX_COLORS,
   SIZES,
-  FONTS,
   CustomPrintConfigSchema,
-  SOLID_COLOR_OPTIONS,
   SOLID_HEX_COLORS,
   SOLID_SIZES,
   SOLID_SIZE_OPTIONS,
@@ -56,9 +55,6 @@ const HomeComponent = () => {
     : SIZES[activeSize].price;
 
   const charCount = digits.trim().length;
-  const sizeName = isSolid
-    ? SOLID_SIZES[activeSize].name
-    : SIZES[activeSize].name;
   const totalPrice = sizePrice * charCount;
   const projectedCartTotal = totalPrice + (mounted ? getTotalPrice() : 0);
   const freeShippingRemaining = getFreeShippingRemaining(projectedCartTotal);
@@ -67,11 +63,10 @@ const HomeComponent = () => {
     freeShippingRemaining === null
       ? "Qualifies for free US shipping"
       : `Add $${freeShippingRemaining.toFixed(2)} more to your cart for free US shipping`;
-  const unit = charCount === 1 ? "character" : "characters";
   const bundleSummary =
     charCount === 0
       ? `Enter 1 to ${MAX_BUNDLE_CHARS} characters`
-      : `${charCount} ${unit} in ${sizeName} · ${shippingMessage}`;
+      : `${productSummary({ color: activeColor, digits: digits.trim(), line, size: activeSize })} · ${shippingMessage}`;
 
   const handleCategoryChange = (
     cat: "Glow" | "Solids" | "Mattes" | "Metallics"
@@ -112,14 +107,14 @@ const HomeComponent = () => {
       return;
     }
 
-    const colorLabel = isSolid
-      ? SOLID_COLOR_OPTIONS.find((c) => c.id === activeColor)?.name ||
-        activeColor
-      : COLOR_OPTIONS.find((c) => c.id === activeColor)?.name || activeColor;
-
     addToCart(itemConfig, 1);
     toast.success(`Added "${digits.trim()}" bundle to your cart.`, {
-      description: `${FONTS[activeFont].name} • ${sizeName} • ${colorLabel}`,
+      description: productSummary({
+        color: activeColor,
+        digits: digits.trim(),
+        line,
+        size: activeSize,
+      }),
       style: {
         border: `1px solid ${activeHex}40`,
       },
@@ -186,6 +181,13 @@ const HomeComponent = () => {
 
         {/* RIGHT COLUMN: Configuration Control Board */}
         <div className="lg:col-span-5 bg-neutral-900/50 backdrop-blur-xl border border-neutral-900 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-2xl space-y-5 sm:space-y-7">
+          <div>
+            <h2 className="text-xl font-semibold">House Number Bundle</h2>
+            <p className="text-sm text-neutral-300 mt-1">
+              Choose 1–5 matching numbers or letters. UV Glow lights up after
+              dark. Solid, Matte and Metallic don’t glow.
+            </p>
+          </div>
           {/* 1. YOUR ADDRESS INPUT */}
           <div className="space-y-2.5">
             <div className="flex justify-between items-center">
@@ -246,54 +248,11 @@ const HomeComponent = () => {
               )}
             </div>
 
-            <div className="grid grid-cols-5 gap-2.5 sm:gap-3 pt-1">
-              {(activeCategory === "Glow"
-                ? COLOR_OPTIONS
-                : SOLID_COLOR_OPTIONS.filter(
-                    (c) => c.category === activeCategory
-                  )
-              ).map((c) => {
-                const isSelected = activeColor === c.id;
-                return (
-                  <button
-                    key={c.id}
-                    type="button"
-                    onClick={() => setActiveColor(c.id)}
-                    className="flex flex-col items-center gap-1.5 group cursor-pointer"
-                  >
-                    <div
-                      className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center transition-all duration-300 relative border ${
-                        isSelected
-                          ? "scale-110 border-white shadow-[0_0_15px_var(--shadow-color)]"
-                          : "border-transparent hover:scale-105 hover:border-neutral-700"
-                      }`}
-                      style={
-                        {
-                          "--shadow-color": c.hex,
-                          backgroundColor: c.hex,
-                        } as React.CSSProperties
-                      }
-                    >
-                      {isSelected && (
-                        <div className="w-2.5 h-2.5 rounded-full bg-black shadow-inner" />
-                      )}
-                    </div>
-                    <span
-                      className={`text-[9px] font-bold text-center tracking-tighter truncate w-full ${
-                        isSelected
-                          ? "text-white"
-                          : "text-neutral-400 group-hover:text-neutral-300"
-                      }`}
-                      title={c.name}
-                    >
-                      {activeCategory === "Glow"
-                        ? c.name.split(" ")[1]
-                        : c.name.split(" ")[1] || c.name}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+            <ColorGrid
+              category={activeCategory}
+              value={activeColor}
+              onChange={setActiveColor}
+            />
           </div>
 
           {/* 3. SIZE PICKER */}

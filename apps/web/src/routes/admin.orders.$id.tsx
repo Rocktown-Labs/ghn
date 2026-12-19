@@ -15,7 +15,6 @@ import { useParams, createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowLeft,
   Drill,
-  Layers,
   Scale,
   Printer,
   CheckCircle,
@@ -25,6 +24,8 @@ import {
 } from "lucide-react";
 import * as React from "react";
 import { toast } from "sonner";
+
+import { productSummary } from "../lib/product-summary";
 
 interface OrderItem {
   id: string;
@@ -385,9 +386,7 @@ const AdminOrderDetailComponent = () => {
                       </div>
                       <div>
                         <h4 className="font-extrabold text-sm text-white capitalize">
-                          {item.line === "envision3d"
-                            ? "Solid/Matte Finish"
-                            : "UV Glowing Address"}
+                          {productSummary(item)}
                         </h4>
                         <p className="text-[10px] text-neutral-500 font-bold uppercase tracking-wider">
                           Quantity: {item.quantity} units
@@ -400,19 +399,6 @@ const AdminOrderDetailComponent = () => {
                       <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-neutral-800/80 text-[10px] font-black uppercase text-neutral-400 tracking-wider">
                         <Drill className="h-3 w-3" />
                         Font: {item.font}
-                      </span>
-                      {/* Size */}
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-neutral-800/80 text-[10px] font-black uppercase text-neutral-400 tracking-wider">
-                        <Layers className="h-3 w-3" />
-                        Size: {item.size}
-                      </span>
-                      {/* Color */}
-                      <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-neutral-800/80 text-[10px] font-black uppercase text-neutral-400 tracking-wider">
-                        <div
-                          className="w-2.5 h-2.5 rounded-full border border-white/20"
-                          style={{ backgroundColor: item.color }}
-                        />
-                        Hex: {item.color}
                       </span>
                     </div>
                   </div>

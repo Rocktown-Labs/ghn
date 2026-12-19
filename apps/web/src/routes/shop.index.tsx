@@ -3,16 +3,15 @@ import { Flame, Maximize2, ShoppingCart, Type, Layers } from "lucide-react";
 import * as React from "react";
 import { toast } from "sonner";
 
+import { ColorGrid } from "../components/color-grid";
+import { productSummary } from "../lib/product-summary";
 import type { ColorId, SizeId, FontId, SolidColorId } from "../lib/store";
 import {
   useCart,
-  COLOR_OPTIONS,
   SIZE_OPTIONS,
   FONT_OPTIONS,
   HEX_COLORS,
   SIZES,
-  FONTS,
-  SOLID_COLOR_OPTIONS,
   SOLID_HEX_COLORS,
   SOLID_SIZES,
   SOLID_SIZE_OPTIONS,
@@ -153,17 +152,6 @@ const ShopComponent = () => {
 
     addToCart(itemConfig, 1);
 
-    const colorLabel =
-      config.line === "ghn"
-        ? COLOR_OPTIONS.find((c) => c.id === config.color)?.name || config.color
-        : SOLID_COLOR_OPTIONS.find((c) => c.id === config.color)?.name ||
-          config.color;
-
-    const sizeName =
-      config.line === "ghn"
-        ? SIZES[config.size].name
-        : SOLID_SIZES[config.size].name;
-
     const activeHex =
       config.line === "ghn"
         ? HEX_COLORS[config.color as ColorId] || HEX_COLORS.green
@@ -175,7 +163,7 @@ const ShopComponent = () => {
     toast.success(
       `Added ${isLetter ? "Letter" : "Number"} "${char}" to your cart!`,
       {
-        description: `${FONTS[config.font].name} • ${sizeName} • ${colorLabel}`,
+        description: productSummary({ ...config, digits: char }),
         style: {
           border: `1px solid ${activeHex}40`,
         },
@@ -188,11 +176,10 @@ const ShopComponent = () => {
       {/* HEADER SECTION */}
       <section className="max-w-7xl mx-auto text-center mb-16 select-none flex flex-col items-center">
         <h1 className="text-4xl md:text-5xl font-semibold tracking-tight mb-4">
-          Individual numbers and letters
+          Individual Numbers &amp; Letters
         </h1>
         <p className="text-neutral-300 max-w-xl mx-auto leading-relaxed mb-8">
-          Choose a finish for the collection or customize each character
-          separately.
+          Choose one finish for all, or customize each number or letter.
         </p>
 
         {/* Global Finish Filter Selector */}
@@ -397,34 +384,13 @@ const ShopComponent = () => {
                 {/* CARD CONTROLS: COLOR */}
                 <div className="space-y-2 mb-3.5">
                   <span className="text-[11px] font-extrabold uppercase tracking-widest text-neutral-400 flex items-center gap-1 select-none">
-                    <Flame className="h-3 w-3" /> Color Finish
+                    <Flame className="h-3 w-3" /> Color
                   </span>
-                  <div className="flex flex-wrap gap-1.5 min-h-[24px]">
-                    {(config.category === "Glow"
-                      ? COLOR_OPTIONS
-                      : SOLID_COLOR_OPTIONS.filter(
-                          (c) => c.category === config.category
-                        )
-                    ).map((c) => (
-                      <button
-                        aria-label={c.name}
-                        key={c.id}
-                        onClick={() => updateCardConfig(char, { color: c.id })}
-                        className={`w-5 h-5 rounded-full border transition-all cursor-pointer ${
-                          config.color === c.id
-                            ? "border-white scale-110 shadow-[0_0_8px_var(--shadow)]"
-                            : "border-transparent hover:scale-105"
-                        }`}
-                        style={
-                          {
-                            "--shadow": c.hex,
-                            backgroundColor: c.hex,
-                          } as React.CSSProperties
-                        }
-                        title={c.name}
-                      />
-                    ))}
-                  </div>
+                  <ColorGrid
+                    category={config.category}
+                    value={config.color}
+                    onChange={(color) => updateCardConfig(char, { color })}
+                  />
                 </div>
 
                 {/* CARD CONTROLS: SIZE */}

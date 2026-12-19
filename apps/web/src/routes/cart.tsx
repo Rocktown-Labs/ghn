@@ -16,18 +16,10 @@ import * as React from "react";
 import { toast } from "sonner";
 
 import { authClient } from "../lib/auth-client";
+import { productSummary } from "../lib/product-summary";
 import { SHIPPING_FLAT_RATE, SHIPPING_THRESHOLD } from "../lib/shipping";
 import type { CartItem, ColorId, SolidColorId } from "../lib/store";
-import {
-  useCart,
-  HEX_COLORS,
-  SIZES,
-  FONTS,
-  COLOR_OPTIONS,
-  SOLID_COLOR_OPTIONS,
-  SOLID_HEX_COLORS,
-  SOLID_SIZES,
-} from "../lib/store";
+import { useCart, HEX_COLORS, FONTS, SOLID_HEX_COLORS } from "../lib/store";
 
 const useReceipt = (mounted: boolean) => {
   const { isLoaded, cart, clearCart } = useCart();
@@ -318,18 +310,6 @@ const CartComponent = () => {
                     HEX_COLORS.green;
                 const itemTotal = item.config.price * item.quantity;
                 const fontName = FONTS[item.config.font].name;
-                const sizeName = isSolid
-                  ? SOLID_SIZES[item.config.size].name
-                  : SIZES[item.config.size].name;
-                const sizeDimensions = isSolid
-                  ? SOLID_SIZES[item.config.size].dimensions
-                  : SIZES[item.config.size].dimensions;
-                const colorLabel = isSolid
-                  ? SOLID_COLOR_OPTIONS.find((c) => c.id === item.config.color)
-                      ?.name || item.config.color
-                  : COLOR_OPTIONS.find((c) => c.id === item.config.color)
-                      ?.name || item.config.color;
-
                 return (
                   <div
                     key={item.id}
@@ -366,31 +346,15 @@ const CartComponent = () => {
                       {/* Details text */}
                       <div className="space-y-1">
                         <span className="inline-flex items-center gap-1 bg-neutral-950 border border-neutral-800 text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full text-neutral-400">
-                          {isSolid ? "Envision3D Solid" : "Glowing Neon"} •{" "}
                           {item.config.type === "bundle"
-                            ? "Address Bundle"
-                            : "Individual Digits"}
+                            ? "House Number Bundle"
+                            : "Individual Numbers & Letters"}
                         </span>
-                        <h4 className="font-extrabold text-sm text-white uppercase tracking-wider">
-                          Digits: "{item.config.digits}"
+                        <h4 className="font-semibold text-sm">
+                          {productSummary(item.config)}
                         </h4>
-                        <div className="text-[10px] text-neutral-500 font-bold uppercase tracking-wider space-y-0.5">
-                          <span className="block">
-                            Color:{" "}
-                            <span
-                              className="text-neutral-300"
-                              style={{ color: activeHex }}
-                            >
-                              {colorLabel}
-                            </span>
-                          </span>
-                          <span className="block">
-                            Size:{" "}
-                            <span className="text-neutral-300">
-                              {sizeName} ({sizeDimensions})
-                            </span>
-                          </span>
-                          <span className="block">
+                        <div className="text-xs text-neutral-400">
+                          <span>
                             Typeface:{" "}
                             <span className="text-neutral-300">{fontName}</span>
                           </span>
