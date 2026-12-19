@@ -1,14 +1,19 @@
 import { COLOR_OPTIONS, SOLID_COLOR_OPTIONS } from "../lib/store";
 import type { ColorId, SolidColorId } from "../lib/store";
 
+const NONE: readonly string[] = [];
+
 export const ColorGrid = ({
   category,
   value,
   onChange,
+  inCart = NONE,
 }: {
   category: "Glow" | (typeof SOLID_COLOR_OPTIONS)[number]["category"];
   value: string;
   onChange: (id: ColorId | SolidColorId) => void;
+  /** Color ids that are already in the cart for this item. */
+  inCart?: readonly string[];
 }) => {
   const options =
     category === "Glow"
@@ -22,14 +27,20 @@ export const ColorGrid = ({
           type="button"
           aria-label={c.name}
           aria-pressed={value === c.id}
-          title={c.name}
+          title={inCart.includes(c.id) ? `${c.name} (in cart)` : c.name}
           onClick={() => onChange(c.id)}
           className="flex min-h-11 flex-col items-center gap-1.5 cursor-pointer"
         >
           <span
             style={{ backgroundColor: c.hex }}
-            className={`size-9 sm:size-10 rounded-full border border-white/20 ${value === c.id ? "ring-2 ring-white ring-offset-2 ring-offset-neutral-900" : ""}`}
-          />
+            className={`relative size-9 sm:size-10 rounded-full border border-white/20 ${value === c.id ? "ring-2 ring-white ring-offset-2 ring-offset-neutral-900" : ""}`}
+          >
+            {inCart.includes(c.id) && (
+              <span className="absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full bg-emerald-400 text-[9px] font-black text-black">
+                ✓
+              </span>
+            )}
+          </span>
           <span className="max-w-full break-words text-[10px] leading-tight text-neutral-300">
             {c.name.replace(/^(Fluorescent|Matte|Metallic) /u, "")}
           </span>

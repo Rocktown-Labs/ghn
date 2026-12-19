@@ -1,12 +1,21 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Flame, Maximize2, ShoppingCart, Type, Layers } from "lucide-react";
+import {
+  Check,
+  Flame,
+  Maximize2,
+  ShoppingCart,
+  Type,
+  Layers,
+} from "lucide-react";
 import * as React from "react";
 import { toast } from "sonner";
 
 import { ColorGrid } from "../components/color-grid";
+import { characterInCart } from "../lib/cart-presence";
 import { productSummary } from "../lib/product-summary";
 import type { ColorId, SizeId, FontId, SolidColorId } from "../lib/store";
 import {
+  generateConfigId,
   useCart,
   SIZE_OPTIONS,
   FONTS,
@@ -49,7 +58,15 @@ const letters = [
 ];
 
 const ShopComponent = () => {
-  const { addToCart } = useCart();
+  const { addToCart, cart } = useCart();
+  const [justAdded, setJustAdded] = React.useState<string | null>(null);
+  React.useEffect(() => {
+    if (!justAdded) {
+      return;
+    }
+    const timer = window.setTimeout(() => setJustAdded(null), 1400);
+    return () => window.clearTimeout(timer);
+  }, [justAdded]);
 
   const [globalCategory, setGlobalCategory] = React.useState<
     "Glow" | "Solids" | "Mattes" | "Metallics"
@@ -152,6 +169,7 @@ const ShopComponent = () => {
     };
 
     addToCart(itemConfig, 1);
+    setJustAdded(char);
 
     const activeHex =
       config.line === "ghn"
@@ -253,10 +271,28 @@ const ShopComponent = () => {
               ? SIZES[config.size].price
               : SOLID_SIZES[config.size].price;
 
+          const inCart = characterInCart(cart, char);
+          const currentId = generateConfigId({
+            color: config.color,
+            digits: char,
+            font: config.font,
+            line: config.line,
+            size: config.size,
+            type: "individual",
+          });
+          const currentQty =
+            inCart.variants.find((v) => v.id === currentId)?.quantity ?? 0;
+          const flashing = justAdded === char;
+
           return (
             <div
               key={char}
-              className="bg-neutral-900/40 backdrop-blur-xl border border-neutral-900 hover:border-neutral-800/80 rounded-2xl p-5 flex flex-col justify-between transition-all duration-300 group hover:shadow-[0_15px_30px_rgba(0,0,0,0.4)]"
+              data-in-cart={inCart.total > 0 || undefined}
+              className={`bg-neutral-900/40 backdrop-blur-xl border rounded-2xl p-5 flex flex-col justify-between transition-all duration-300 group hover:shadow-[0_15px_30px_rgba(0,0,0,0.4)] ${
+                inCart.total > 0
+                  ? "border-emerald-400/40"
+                  : "border-neutral-900 hover:border-neutral-800/80"
+              } ${flashing ? "ring-2 ring-emerald-400/70" : ""}`}
             >
               <div>
                 {/* FLOATING SHADOW GAP PREVIEW (CSS NEON GLOW) */}
@@ -279,6 +315,39 @@ const ShopComponent = () => {
                       opacity: config.line === "envision3d" ? 0.04 : 0.2,
                     }}
                   />
+
+                  {inCart.total > 0 && (
+                    <span
+                      aria-live="polite"
+                      className={`absolute top-2.5 right-2.5 z-10 inline-flex items-center gap-1 rounded-full bg-emerald-400 text-black text-[10px] font-black uppercase tracking-wider px-2 py-1 shadow-lg ${
+                        flashing ? "animate-bounce" : ""
+                      }`}
+                    >
+                      <Check className="h-3 w-3" strokeWidth={3} />
+                      {inCart.total} in cart
+                    </span>
+                  )}
+                  {inCart.variants.length > 0 && (
+                    <span className="absolute bottom-2.5 left-2.5 z-10 flex items-center gap-1.5 rounded-full bg-black/60 border border-white/10 px-2 py-1">
+                      {inCart.variants.map((v) => (
+                        <span
+                          key={v.id}
+                          title={`${v.label} × ${v.quantity}`}
+                          className="flex items-center gap-0.5 text-[10px] font-bold text-neutral-200 font-mono"
+                        >
+                          <span
+                            className={`h-3 w-3 rounded-full border border-white/30 ${
+                              v.id === currentId
+                                ? "ring-2 ring-white ring-offset-1 ring-offset-black"
+                                : ""
+                            }`}
+                            style={{ backgroundColor: v.hex }}
+                          />
+                          ×{v.quantity}
+                        </span>
+                      ))}
+                    </span>
+                  )}
 
                   {/* Floating Number Body */}
                   <div className="relative transform hover:translate-y-[-4px] hover:translate-x-[2px] transition-transform duration-300">
@@ -385,6 +454,9 @@ const ShopComponent = () => {
                   <ColorGrid
                     category={config.category}
                     value={config.color}
+                    inCart={inCart.variants
+                      .filter((v) => v.line === config.line)
+                      .map((v) => v.color)}
                     onChange={(color) => updateCardConfig(char, { color })}
                   />
                 </div>
@@ -448,8 +520,17 @@ const ShopComponent = () => {
                   onClick={() => handleQuickAdd(char)}
                   className="w-full bg-white hover:bg-neutral-200 text-black py-2.5 px-4 rounded-xl font-bold text-xs uppercase tracking-widest flex items-center justify-center gap-1.5 cursor-pointer transition-all active:scale-[0.98]"
                 >
-                  <ShoppingCart className="h-3.5 w-3.5" />
-                  Add To Cart
+                  {currentQty > 0 ? (
+                    <>
+                      <Check className="h-3.5 w-3.5" strokeWidth={3} />
+                      Add Another ({currentQty})
+                    </>
+                  ) : (
+                    <>
+                      <ShoppingCart className="h-3.5 w-3.5" />
+                      Add To Cart
+                    </>
+                  )}
                 </button>
               </div>
             </div>
