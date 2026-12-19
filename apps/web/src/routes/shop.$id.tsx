@@ -23,6 +23,7 @@ import {
   useCart,
   COLOR_OPTIONS,
   SIZE_OPTIONS,
+  FONTS,
   FONT_OPTIONS,
   HEX_COLORS,
   SIZES,
@@ -131,20 +132,17 @@ const ProductDetailComponent = () => {
     }
 
     addToCart(itemConfig, quantity);
-    toast.success(
-      `Added custom ${isLetter ? "letter" : "number"} "${displayChar}" to your cart.`,
-      {
-        description: productSummary({
-          color: activeColor,
-          digits: displayChar,
-          line,
-          size: activeSize,
-        }),
-        style: {
-          border: `1px solid ${activeHex}40`,
-        },
-      }
-    );
+    toast.success(`Added ${quantity} × ${FONTS[activeFont].name}`, {
+      description: productSummary({
+        color: activeColor,
+        digits: displayChar,
+        line,
+        size: activeSize,
+      }),
+      style: {
+        border: `1px solid ${activeHex}40`,
+      },
+    });
   };
 
   return (

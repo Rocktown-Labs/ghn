@@ -9,6 +9,7 @@ import type { ColorId, SizeId, FontId, SolidColorId } from "../lib/store";
 import {
   useCart,
   SIZE_OPTIONS,
+  FONTS,
   FONT_OPTIONS,
   HEX_COLORS,
   SIZES,
@@ -158,17 +159,12 @@ const ShopComponent = () => {
         : SOLID_HEX_COLORS[config.color as SolidColorId] ||
           SOLID_HEX_COLORS.white;
 
-    const isLetter = /^[A-Z]$/u.test(char);
-
-    toast.success(
-      `Added ${isLetter ? "Letter" : "Number"} "${char}" to your cart!`,
-      {
-        description: productSummary({ ...config, digits: char }),
-        style: {
-          border: `1px solid ${activeHex}40`,
-        },
-      }
-    );
+    toast.success(`Added to cart · ${FONTS[config.font].name}`, {
+      description: productSummary({ ...config, digits: char }),
+      style: {
+        border: `1px solid ${activeHex}40`,
+      },
+    });
   };
 
   return (

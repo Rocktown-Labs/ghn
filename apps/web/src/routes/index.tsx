@@ -13,6 +13,7 @@ import type { ColorId, SizeId, FontId, SolidColorId } from "../lib/store";
 import {
   useCart,
   SIZE_OPTIONS,
+  FONTS,
   FONT_OPTIONS,
   HEX_COLORS,
   SIZES,
@@ -108,7 +109,7 @@ const HomeComponent = () => {
     }
 
     addToCart(itemConfig, 1);
-    toast.success(`Added "${digits.trim()}" bundle to your cart.`, {
+    toast.success(`Bundle added · ${FONTS[activeFont].name}`, {
       description: productSummary({
         color: activeColor,
         digits: digits.trim(),
@@ -184,8 +185,8 @@ const HomeComponent = () => {
           <div>
             <h2 className="text-xl font-semibold">House Number Bundle</h2>
             <p className="text-sm text-neutral-300 mt-1">
-              Choose 1–5 matching numbers or letters. UV Glow lights up after
-              dark. Solid, Matte and Metallic don’t glow.
+              Choose 1–{MAX_BUNDLE_CHARS} matching numbers or letters. UV Glow
+              lights up after dark. Solid, Matte and Metallic don’t glow.
             </p>
           </div>
           {/* 1. YOUR ADDRESS INPUT */}

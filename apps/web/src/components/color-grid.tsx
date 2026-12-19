@@ -6,7 +6,7 @@ export const ColorGrid = ({
   value,
   onChange,
 }: {
-  category: string;
+  category: "Glow" | (typeof SOLID_COLOR_OPTIONS)[number]["category"];
   value: string;
   onChange: (id: ColorId | SolidColorId) => void;
 }) => {
@@ -30,7 +30,7 @@ export const ColorGrid = ({
             style={{ backgroundColor: c.hex }}
             className={`size-9 sm:size-10 rounded-full border border-white/20 ${value === c.id ? "ring-2 ring-white ring-offset-2 ring-offset-neutral-900" : ""}`}
           />
-          <span className="text-[10px] leading-tight text-neutral-300">
+          <span className="max-w-full break-words text-[10px] leading-tight text-neutral-300">
             {c.name.replace(/^(Fluorescent|Matte|Metallic) /u, "")}
           </span>
         </button>

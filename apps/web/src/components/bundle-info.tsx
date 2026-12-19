@@ -70,7 +70,7 @@ const BundleInfo = () => (
     <section className="border-t border-white/10 pt-14 grid grid-cols-1 md:grid-cols-12 gap-8">
       <div className="md:col-span-5">
         <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">
-          Printed to order
+          How the numbers sit on your wall
         </h2>
       </div>
       <div className="md:col-span-7 text-neutral-300 leading-relaxed">

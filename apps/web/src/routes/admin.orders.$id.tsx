@@ -398,7 +398,8 @@ const AdminOrderDetailComponent = () => {
                       {/* Font */}
                       <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-neutral-800/80 text-[10px] font-black uppercase text-neutral-400 tracking-wider">
                         <Drill className="h-3 w-3" />
-                        Font: {item.font}
+                        Typeface: {item.font} · Size: {item.size} · Color:{" "}
+                        {item.color}
                       </span>
                     </div>
                   </div>

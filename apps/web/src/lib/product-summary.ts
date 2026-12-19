@@ -23,14 +23,17 @@ export const productSummary = ({
   const label = solid
     ? finish?.name
     : COLOR_OPTIONS.find((c) => c.id === color)?.name;
-  const style = solid
-    ? (finish?.category.slice(0, -1) ?? "Non-glow")
-    : "UV Glow";
+  const fallback = solid ? "Non-glow" : "UV Glow";
+  const style = finish
+    ? { Mattes: "Matte", Metallics: "Metallic", Solids: "Solid" }[
+        finish.category
+      ]
+    : fallback;
   const dimensions = Object.values(solid ? SOLID_SIZES : SIZES).find(
     (s) => s.id === size
   )?.dimensions;
   return [
-    dimensions?.split(" ")[0] ?? size,
+    dimensions ?? size,
     style,
     label?.replace(/^(Fluorescent|Matte|Metallic) /u, "") ?? color,
     digits,
