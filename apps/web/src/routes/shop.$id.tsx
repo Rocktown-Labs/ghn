@@ -15,16 +15,18 @@ import {
 import * as React from "react";
 import { toast } from "sonner";
 
+import { ColorGrid } from "../components/color-grid";
 import ThreeNumberCustomizer from "../components/three-number-customizer";
+import { productSummary } from "../lib/product-summary";
 import type { ColorId, SizeId, FontId, SolidColorId } from "../lib/store";
 import {
   useCart,
   COLOR_OPTIONS,
   SIZE_OPTIONS,
+  FONTS,
   FONT_OPTIONS,
   HEX_COLORS,
   SIZES,
-  FONTS,
   CustomPrintConfigSchema,
   SOLID_COLOR_OPTIONS,
   SOLID_HEX_COLORS,
@@ -129,25 +131,18 @@ const ProductDetailComponent = () => {
       return;
     }
 
-    const colorLabel = isSolid
-      ? SOLID_COLOR_OPTIONS.find((c) => c.id === activeColor)?.name ||
-        activeColor
-      : COLOR_OPTIONS.find((c) => c.id === activeColor)?.name || activeColor;
-
-    const sizeName = isSolid
-      ? SOLID_SIZES[activeSize].name
-      : SIZES[activeSize].name;
-
     addToCart(itemConfig, quantity);
-    toast.success(
-      `Added custom ${isLetter ? "letter" : "number"} "${displayChar}" to your cart.`,
-      {
-        description: `${FONTS[activeFont].name} • ${sizeName} • ${colorLabel} • Qty: ${quantity}`,
-        style: {
-          border: `1px solid ${activeHex}40`,
-        },
-      }
-    );
+    toast.success(`Added ${quantity} × ${FONTS[activeFont].name}`, {
+      description: productSummary({
+        color: activeColor,
+        digits: displayChar,
+        line,
+        size: activeSize,
+      }),
+      style: {
+        border: `1px solid ${activeHex}40`,
+      },
+    });
   };
 
   return (
@@ -248,55 +243,11 @@ const ProductDetailComponent = () => {
                 Color
               </div>
 
-              <div className="grid grid-cols-5 gap-3">
-                {(activeCategory === "Glow"
-                  ? COLOR_OPTIONS
-                  : SOLID_COLOR_OPTIONS.filter(
-                      (c) => c.category === activeCategory
-                    )
-                ).map((c) => {
-                  const isSelected = activeColor === c.id;
-                  return (
-                    <button
-                      aria-pressed={isSelected}
-                      aria-label={c.name}
-                      key={c.id}
-                      onClick={() => setActiveColor(c.id)}
-                      className="flex flex-col items-center gap-2 group cursor-pointer"
-                    >
-                      <div
-                        className={`w-9 h-9 rounded-full flex items-center justify-center transition-all duration-300 relative border ${
-                          isSelected
-                            ? "scale-110 border-white shadow-[0_0_12px_var(--shadow-color)]"
-                            : "border-transparent hover:scale-105 hover:border-neutral-700"
-                        }`}
-                        style={
-                          {
-                            "--shadow-color": c.hex,
-                            backgroundColor: c.hex,
-                          } as React.CSSProperties
-                        }
-                      >
-                        {isSelected && (
-                          <div className="w-2.5 h-2.5 rounded-full bg-black shadow-inner" />
-                        )}
-                      </div>
-                      <span
-                        className={`text-[11px] font-bold text-center tracking-tighter truncate w-full ${
-                          isSelected
-                            ? "text-white"
-                            : "text-neutral-400 group-hover:text-neutral-400"
-                        }`}
-                        title={c.name}
-                      >
-                        {activeCategory === "Glow"
-                          ? c.name.split(" ")[1]
-                          : c.name.split(" ")[1] || c.name}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
+              <ColorGrid
+                category={activeCategory}
+                value={activeColor}
+                onChange={setActiveColor}
+              />
             </div>
 
             {/* SIZE PICKER */}

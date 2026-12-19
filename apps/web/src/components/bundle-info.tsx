@@ -70,16 +70,13 @@ const BundleInfo = () => (
     <section className="border-t border-white/10 pt-14 grid grid-cols-1 md:grid-cols-12 gap-8">
       <div className="md:col-span-5">
         <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">
-          One matched set, 3D-printed to order
+          How the numbers sit on your wall
         </h2>
       </div>
       <div className="md:col-span-7 text-neutral-300 leading-relaxed">
         <p>
-          Type 1 to 5 numbers or letters into the configurator above and every
-          character prints in the same finish, color, size, and typeface. Each
-          character stands off the wall on rear spacers for clean daylight
-          shadows, and our UV Glow colors glow in the dark with zero wiring or
-          batteries.
+          Rear spacers lift each number or letter off the wall to cast a shadow
+          in daylight.
         </p>
       </div>
     </section>
@@ -126,7 +123,7 @@ const BundleInfo = () => (
         <div className="bg-neutral-900/50 border border-white/10 rounded-2xl p-6 space-y-4">
           <div>
             <h3 className="text-lg font-semibold text-white">
-              Envision3D Non-Glow ({SOLID_COLOR_OPTIONS.length} colors)
+              Non-glow ({SOLID_COLOR_OPTIONS.length} colors)
             </h3>
             <p className="text-sm text-neutral-400 mt-1">
               Basic Solid ({BASIC_SOLID_COUNT}), Matte Finish ({MATTE_COUNT}),
@@ -212,15 +209,14 @@ const BundleInfo = () => (
 
         <div className="grid grid-cols-1 md:grid-cols-12 gap-4 py-6">
           <h3 className="md:col-span-5 text-base font-semibold text-white">
-            What is the difference between UV Glow and Envision3D finishes?
+            Which finishes glow?
           </h3>
           <p className="md:col-span-7 text-sm text-neutral-300 leading-relaxed">
             UV Glow comes in {COLOR_OPTIONS.length} fluorescent colors ($
             {GLOW_MIN_PRICE} to ${GLOW_MAX_PRICE} per character) made to glow
-            after dark. Envision3D comes in {SOLID_COLOR_OPTIONS.length}{" "}
-            non-glow Bambu Lab PLA finishes across Basic Solid, Matte Finish,
-            and Metallic Silk (${SOLID_MIN_PRICE} to ${SOLID_MAX_PRICE} per
-            character).
+            after dark. Choose from {SOLID_COLOR_OPTIONS.length} non-glow Bambu
+            Lab PLA finishes across Basic Solid, Matte Finish, and Metallic Silk
+            (${SOLID_MIN_PRICE} to ${SOLID_MAX_PRICE} per character).
           </p>
         </div>
 
