@@ -8,6 +8,7 @@ import {
   Layers,
   Maximize2,
   Type,
+  Check,
   ShoppingCart,
   Flame,
   ArrowLeft,
@@ -18,9 +19,16 @@ import { toast } from "sonner";
 import { ColorGrid } from "../components/color-grid";
 import ThreeNumberCustomizer from "../components/three-number-customizer";
 import { productSummary } from "../lib/product-summary";
-import type { ColorId, SizeId, FontId, SolidColorId } from "../lib/store";
+import type {
+  CartItem,
+  ColorId,
+  SizeId,
+  FontId,
+  SolidColorId,
+} from "../lib/store";
 import {
   useCart,
+  generateConfigId,
   COLOR_OPTIONS,
   SIZE_OPTIONS,
   FONTS,
@@ -34,9 +42,30 @@ import {
   SOLID_SIZE_OPTIONS,
 } from "../lib/store";
 
+const cartQuantityFor = (
+  cart: CartItem[],
+  config: {
+    color: string;
+    digits: string;
+    font: FontId;
+    line: "ghn" | "envision3d";
+    size: SizeId;
+  }
+) => {
+  const id = generateConfigId({ ...config, type: "individual" });
+  return cart.find((item) => item.id === id)?.quantity ?? 0;
+};
+
+const AddIcon = ({ added }: { added: boolean }) =>
+  added ? <Check className="h-4 w-4" /> : <ShoppingCart className="h-4 w-4" />;
+
+const addLabel = (added: boolean, total: number) =>
+  added ? "Added to cart" : `Add To Cart • $${total.toFixed(2)}`;
+
 const ProductDetailComponent = () => {
   const { id } = useParams({ from: "/shop/$id" });
-  const { addToCart } = useCart();
+  const { addToCart, cart } = useCart();
+  const [justAdded, setJustAdded] = React.useState(false);
 
   // Validate ID to ensure it is a single alphanumeric character
   const displayChar = React.useMemo(() => {
@@ -108,6 +137,14 @@ const ProductDetailComponent = () => {
     setActiveColor(defaultColor);
   };
 
+  const inCartQuantity = cartQuantityFor(cart, {
+    color: activeColor,
+    digits: displayChar,
+    font: activeFont,
+    line,
+    size: activeSize,
+  });
+
   const handleAddToCart = () => {
     const itemConfig = {
       color: activeColor,
@@ -132,6 +169,8 @@ const ProductDetailComponent = () => {
     }
 
     addToCart(itemConfig, quantity);
+    setJustAdded(true);
+    window.setTimeout(() => setJustAdded(false), 1500);
     toast.success(`Added ${quantity} × ${FONTS[activeFont].name}`, {
       description: productSummary({
         color: activeColor,
@@ -371,9 +410,15 @@ const ProductDetailComponent = () => {
                 onClick={handleAddToCart}
                 className="w-full bg-white hover:bg-neutral-200 text-black py-4 px-6 rounded-xl font-black text-sm uppercase tracking-widest flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-[0.98] shadow-[0_4px_20px_rgba(255,255,255,0.15)]"
               >
-                <ShoppingCart className="h-4 w-4" />
-                Add To Cart • ${(sizePrice * quantity).toFixed(2)}
+                <AddIcon added={justAdded} />
+                {addLabel(justAdded, sizePrice * quantity)}
               </button>
+              {inCartQuantity > 0 && (
+                <p className="text-center text-xs text-neutral-400">
+                  In your cart: {inCartQuantity} of this exact style. Other
+                  colors are separate line items.
+                </p>
+              )}
             </div>
           </div>
         </div>

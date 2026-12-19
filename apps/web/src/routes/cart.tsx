@@ -4,7 +4,6 @@ import { Label } from "@ghn/ui/components/label";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ShoppingCart,
-  Trash2,
   Plus,
   Minus,
   CreditCard,
@@ -405,10 +404,11 @@ const CartComponent = () => {
                             `Removed Number "${item.config.digits}" from cart.`
                           );
                         }}
-                        className="p-2 text-neutral-500 hover:text-red-400 transition-colors shrink-0"
-                        title="Remove item"
+                        type="button"
+                        className="px-2 py-2 text-xs font-bold uppercase tracking-wider text-neutral-400 hover:text-red-400 transition-colors shrink-0"
+                        aria-label={`Remove ${item.config.digits} from cart`}
                       >
-                        <Trash2 className="h-4.5 w-4.5" />
+                        Remove
                       </button>
                     </div>
                   </div>

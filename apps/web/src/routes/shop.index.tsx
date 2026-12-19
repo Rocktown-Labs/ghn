@@ -1,13 +1,28 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Flame, Maximize2, ShoppingCart, Type, Layers } from "lucide-react";
+import {
+  Check,
+  Flame,
+  Maximize2,
+  ShoppingCart,
+  Type,
+  Layers,
+} from "lucide-react";
 import * as React from "react";
 import { toast } from "sonner";
 
 import { ColorGrid } from "../components/color-grid";
 import { productSummary } from "../lib/product-summary";
-import type { ColorId, SizeId, FontId, SolidColorId } from "../lib/store";
+import type {
+  CartItem,
+  ColorId,
+  SizeId,
+  FontId,
+  SolidColorId,
+} from "../lib/store";
 import {
   useCart,
+  COLOR_OPTIONS,
+  SOLID_COLOR_OPTIONS,
   SIZE_OPTIONS,
   FONTS,
   FONT_OPTIONS,
@@ -17,6 +32,14 @@ import {
   SOLID_SIZES,
   SOLID_SIZE_OPTIONS,
 } from "../lib/store";
+
+const lineColorName = (item: CartItem) => {
+  const options: readonly { id: string; name: string }[] =
+    item.config.line === "envision3d" ? SOLID_COLOR_OPTIONS : COLOR_OPTIONS;
+  return (
+    options.find((c) => c.id === item.config.color)?.name ?? item.config.color
+  );
+};
 
 const numbers = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
 const letters = [
@@ -49,7 +72,8 @@ const letters = [
 ];
 
 const ShopComponent = () => {
-  const { addToCart } = useCart();
+  const { addToCart, cart } = useCart();
+  const [justAdded, setJustAdded] = React.useState<string | null>(null);
 
   const [globalCategory, setGlobalCategory] = React.useState<
     "Glow" | "Solids" | "Mattes" | "Metallics"
@@ -152,6 +176,10 @@ const ShopComponent = () => {
     };
 
     addToCart(itemConfig, 1);
+    setJustAdded(char);
+    window.setTimeout(() => {
+      setJustAdded((current) => (current === char ? null : current));
+    }, 1500);
 
     const activeHex =
       config.line === "ghn"
@@ -253,6 +281,12 @@ const ShopComponent = () => {
               ? SIZES[config.size].price
               : SOLID_SIZES[config.size].price;
 
+          const cartLines = cart.filter((item) => item.config.digits === char);
+          const cartPieces = cartLines.reduce(
+            (total, item) => total + item.quantity,
+            0
+          );
+
           return (
             <div
               key={char}
@@ -271,6 +305,12 @@ const ShopComponent = () => {
                   }}
                   className="relative w-full h-44 bg-neutral-950 rounded-xl overflow-hidden border border-white/5 flex items-center justify-center mb-5 transition-colors cursor-pointer group-hover:border-neutral-800"
                 >
+                  {cartPieces > 0 && (
+                    <span className="absolute top-2 right-2 z-10 rounded-full bg-white px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-black">
+                      In cart ×{cartPieces}
+                    </span>
+                  )}
+
                   {/* Neon filament glow circle back-leak */}
                   <div
                     className="absolute w-24 h-24 rounded-full blur-3xl opacity-20 pointer-events-none transition-all duration-500"
@@ -300,6 +340,26 @@ const ShopComponent = () => {
                     </span>
                   </div>
                 </Link>
+
+                {cartLines.length > 0 && (
+                  <ul
+                    aria-label={`${char} in cart by color`}
+                    className="mb-4 flex flex-wrap gap-1.5"
+                  >
+                    {cartLines.map((item) => (
+                      <li
+                        key={item.id}
+                        className="rounded-full border border-neutral-800 bg-neutral-950 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-neutral-300"
+                      >
+                        {lineColorName(item).replace(
+                          /^(Fluorescent|Matte|Metallic) /u,
+                          ""
+                        )}{" "}
+                        ×{item.quantity}
+                      </li>
+                    ))}
+                  </ul>
+                )}
 
                 {/* PRODUCT TITLE */}
                 <div className="flex justify-between items-start mb-4">
@@ -448,8 +508,12 @@ const ShopComponent = () => {
                   onClick={() => handleQuickAdd(char)}
                   className="w-full bg-white hover:bg-neutral-200 text-black py-2.5 px-4 rounded-xl font-bold text-xs uppercase tracking-widest flex items-center justify-center gap-1.5 cursor-pointer transition-all active:scale-[0.98]"
                 >
-                  <ShoppingCart className="h-3.5 w-3.5" />
-                  Add To Cart
+                  {justAdded === char ? (
+                    <Check className="h-3.5 w-3.5" />
+                  ) : (
+                    <ShoppingCart className="h-3.5 w-3.5" />
+                  )}
+                  {justAdded === char ? "Added to cart" : "Add To Cart"}
                 </button>
               </div>
             </div>
