@@ -135,22 +135,21 @@ const Header = () => {
                     </Button>
                   </Link>
                 ) : (
-                  <div className="flex items-center space-x-3">
-                    <Link to="/login">
-                      <Button
-                        variant="ghost"
-                        className="rounded-full hover:bg-neutral-800 text-neutral-300 hover:text-white"
-                      >
-                        Sign In
-                      </Button>
-                    </Link>
-                    <Link to="/login">
-                      <Button className="rounded-full bg-white hover:bg-neutral-200 text-black font-bold glow-effect transition-all active:scale-[0.97]">
-                        Get Started
-                      </Button>
-                    </Link>
-                  </div>
+                  <Link to="/login">
+                    <Button
+                      variant="ghost"
+                      className="rounded-full hover:bg-neutral-800 text-neutral-300 hover:text-white"
+                    >
+                      Sign In
+                    </Button>
+                  </Link>
                 )}
+
+                <Link to="/" hash="customizer">
+                  <Button className="rounded-full bg-white hover:bg-neutral-200 text-black font-bold glow-effect transition-all active:scale-[0.97]">
+                    Build Bundle
+                  </Button>
+                </Link>
               </div>
             </div>
           </div>

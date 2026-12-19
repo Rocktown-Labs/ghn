@@ -8,7 +8,8 @@ import {
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 
 import Header from "../components/header";
-import { CartProvider } from "../lib/store";
+import { SHIPPING_THRESHOLD } from "../lib/shipping";
+import { CartProvider, SOLID_COLOR_OPTIONS } from "../lib/store";
 
 import appCss from "../index.css?url";
 
@@ -24,13 +25,6 @@ const RootDocument = () => (
         <div className="min-h-svh">
           <Header />
           <div className="pb-24 pt-4 md:pb-0 md:pt-32">
-            {import.meta.env.VITE_ORDERING_CLOSED === "true" &&
-              import.meta.env.VITE_PREVIEW !== "true" && (
-                <p className="mx-auto px-6 py-2 text-center text-sm text-neutral-300">
-                  Ordering opens soon. Explore finishes and save your design in
-                  the cart.
-                </p>
-              )}
             <Outlet />
           </div>
         </div>
@@ -64,7 +58,11 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
         name: "viewport",
       },
       {
-        title: "Glowing House Numbers | Custom numbers and letters",
+        title: "Glowing House Numbers | 3D-Printed Glow Address Bundles",
+      },
+      {
+        content: `Design custom 3D-printed house numbers that glow in the dark. Build a 1 to 5 character bundle in 3D with UV Glow or ${SOLID_COLOR_OPTIONS.length} PLA finishes. Free US shipping $${SHIPPING_THRESHOLD}+.`,
+        name: "description",
       },
     ],
   }),

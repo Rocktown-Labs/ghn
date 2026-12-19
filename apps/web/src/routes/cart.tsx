@@ -16,6 +16,7 @@ import * as React from "react";
 import { toast } from "sonner";
 
 import { authClient } from "../lib/auth-client";
+import { SHIPPING_FLAT_RATE, SHIPPING_THRESHOLD } from "../lib/shipping";
 import type { CartItem, ColorId, SolidColorId } from "../lib/store";
 import {
   useCart,
@@ -143,9 +144,10 @@ const CartComponent = () => {
   const [state, setState] = React.useState("");
   const [zip, setZip] = React.useState("");
 
-  const SHIPPING_THRESHOLD = 50;
   const shippingCost =
-    totalPrice >= SHIPPING_THRESHOLD || totalPrice === 0 ? 0 : 4.99;
+    totalPrice >= SHIPPING_THRESHOLD || totalPrice === 0
+      ? 0
+      : SHIPPING_FLAT_RATE;
   const grandTotal = totalPrice + shippingCost;
 
   const handleCheckout = async () => {
