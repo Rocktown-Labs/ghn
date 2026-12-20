@@ -9,7 +9,6 @@ import {
   Minus,
   CreditCard,
   Truck,
-  ShoppingBag,
   ShieldCheck,
 } from "lucide-react";
 import * as React from "react";
@@ -253,8 +252,7 @@ const CartComponent = () => {
         {/* HEADER SECTION */}
         <section className="mb-12 flex justify-between items-end border-b border-neutral-900 pb-6 select-none">
           <div>
-            <h1 className="text-2xl md:text-3xl font-black uppercase tracking-tight flex items-center gap-2">
-              <ShoppingBag className="h-6 w-6 text-neutral-400" />
+            <h1 className="text-2xl md:text-3xl font-black uppercase tracking-tight">
               Your Cart
             </h1>
             <p className="text-xs text-neutral-500 font-bold uppercase tracking-widest mt-1">
