@@ -295,6 +295,12 @@ const ShopComponent = () => {
               } ${flashing ? "ring-2 ring-emerald-400/70" : ""}`}
             >
               <div>
+                {/* Announce only right after an add, outside the link's name */}
+                <span aria-live="polite" className="sr-only">
+                  {flashing
+                    ? `${isLetter ? "Letter" : "Number"} ${char}: ${inCart.total} in cart`
+                    : ""}
+                </span>
                 {/* FLOATING SHADOW GAP PREVIEW (CSS NEON GLOW) */}
                 <Link
                   to="/shop/$id"
@@ -316,11 +322,6 @@ const ShopComponent = () => {
                     }}
                   />
 
-                  <span aria-live="polite" className="sr-only">
-                    {inCart.total > 0
-                      ? `${isLetter ? "Letter" : "Number"} ${char}: ${inCart.total} in cart`
-                      : ""}
-                  </span>
                   {inCart.total > 0 && (
                     <span
                       aria-hidden="true"
@@ -333,7 +334,10 @@ const ShopComponent = () => {
                     </span>
                   )}
                   {inCart.variants.length > 0 && (
-                    <span className="absolute bottom-2.5 left-2.5 right-2.5 z-10 flex w-fit max-w-[calc(100%-1.25rem)] flex-wrap items-center gap-1.5 rounded-xl bg-black/60 border border-white/10 px-2 py-1">
+                    <span
+                      aria-hidden="true"
+                      className="absolute bottom-2.5 left-2.5 right-2.5 z-10 flex w-fit max-w-[calc(100%-1.25rem)] flex-wrap items-center gap-1.5 rounded-xl bg-black/60 border border-white/10 px-2 py-1"
+                    >
                       {inCart.variants.slice(0, 5).map((v) => (
                         <span
                           key={v.id}

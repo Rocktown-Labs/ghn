@@ -13,7 +13,7 @@ export const ColorGrid = ({
   category: "Glow" | (typeof SOLID_COLOR_OPTIONS)[number]["category"];
   value: string;
   onChange: (id: ColorId | SolidColorId) => void;
-  /** Color ids that are already in the cart for this item. */
+  /** Color ids in the cart for this character, in any size or typeface. */
   inCart?: readonly string[];
   /** Small dots in one row with the selected color named once below. */
   compact?: boolean;
