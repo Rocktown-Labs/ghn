@@ -463,6 +463,7 @@ const ShopComponent = () => {
                   </span>
                   <ColorGrid
                     category={config.category}
+                    compact
                     value={config.color}
                     inCart={inCart.variants
                       .filter((v) => v.line === config.line)
