@@ -83,6 +83,12 @@ describe("buildPageHead", () => {
     );
   });
 
+  it("omits canonical and og:url on private pages", () => {
+    const admin = privatePageHead("Admin", "/admin");
+    expect(canonicalOf(admin)).toBeUndefined();
+    expect(metaValue(admin, "og:url")).toBeUndefined();
+  });
+
   it("escapes JSON-LD so it cannot break out of the script tag", () => {
     const evil = { name: "</script><script>alert(1)</script>&" };
     const out = serializeJsonLd(evil);
@@ -126,6 +132,7 @@ describe("shopCharacterHead", () => {
       const head = shopCharacterHead(id);
       expect(metaValue(head, "robots")).toBe("noindex, nofollow");
       expect(canonicalOf(head)).toBeUndefined();
+      expect(metaValue(head, "og:url")).toBeUndefined();
       expect(head.scripts).toHaveLength(0);
     }
   });

@@ -123,7 +123,7 @@ export const buildPageHead = ({
       { content: type, property: "og:type" },
       { content: title, property: "og:title" },
       { content: description, property: "og:description" },
-      { content: url, property: "og:url" },
+      ...(canonical ? [{ content: url, property: "og:url" }] : []),
       { content: OG_IMAGE, property: "og:image" },
       { content: "1200", property: "og:image:width" },
       { content: "630", property: "og:image:height" },
@@ -167,8 +167,7 @@ export const bundleProductJsonLd = (): JsonLd => ({
   "@context": "https://schema.org",
   "@type": "Product",
   brand: { "@type": "Brand", name: SITE_NAME },
-  description:
-    "Custom 3D-printed house numbers and letters, sold as a matching 1 to 5 character address bundle. Choose a UV Glow or non-glow PLA finish, size and typeface, priced per character.",
+  description: `Custom 3D-printed house numbers and letters, sold as a matching 1 to ${MAX_BUNDLE_CHARACTERS} character address bundle. Choose a UV Glow or non-glow PLA finish, size and typeface, priced per character.`,
   image: OG_IMAGE,
   name: "Custom 3D-Printed House Number Bundle",
   offers: offer(`${SITE_URL}/`, MAX_BUNDLE_CHARACTERS),
@@ -250,6 +249,8 @@ export const shopCollectionHead = (): PageHead =>
 /** Head for account, cart and admin pages that must never be indexed. */
 export const privatePageHead = (label: string, path: string): PageHead =>
   buildPageHead({
+    // Noindexed, and the /admin layout head is inherited by its child pages.
+    canonical: false,
     description: DEFAULT_DESCRIPTION,
     noindex: true,
     path,
