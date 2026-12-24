@@ -26,7 +26,7 @@ jobs:
         with:
           bun-version: 1.3.10
       - run: bun install --frozen-lockfile
-      - run: bun test apps/server/orders.test.ts apps/web/mount-points.test.ts packages/infra/stage.test.ts apps/web/src/__tests__/store.test.ts apps/web/src/__tests__/cart-presence.test.ts apps/web/src/__tests__/seo.test.ts
+      - run: bun test apps/server/orders.test.ts apps/web/mount-points.test.ts packages/infra/stage.test.ts apps/web/src/__tests__/store.test.ts apps/web/src/__tests__/cart-presence.test.ts apps/web/src/__tests__/seo.test.ts apps/web/src/__tests__/drilling-template.test.ts
       - run: bun run --cwd apps/web check-types
       - run: bun run --cwd apps/server check-types
       - run: bun run --cwd apps/web build

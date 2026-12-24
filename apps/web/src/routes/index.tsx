@@ -1,4 +1,3 @@
-import { env } from "@ghn/env/web";
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { Layers, Maximize2, Type, ShoppingCart, Hash } from "lucide-react";
 import * as React from "react";
@@ -7,6 +6,7 @@ import { toast } from "sonner";
 import BundleInfo from "../components/bundle-info";
 import { ColorGrid } from "../components/color-grid";
 import ThreeNumberCustomizer from "../components/three-number-customizer";
+import { getLaunch } from "../functions/get-launch";
 import { productSummary } from "../lib/product-summary";
 import {
   DEFAULT_DESCRIPTION,
@@ -387,9 +387,7 @@ const HomeComponent = () => {
 
 export const Route = createFileRoute("/")({
   beforeLoad: async () => {
-    const launch = await fetch(`${env.VITE_SERVER_URL}/api/launch`)
-      .then((r) => (r.ok ? r.json() : null))
-      .catch(() => null);
+    const launch = await getLaunch();
     if (launch?.bundles === false) {
       throw redirect({ to: "/shop" });
     }
