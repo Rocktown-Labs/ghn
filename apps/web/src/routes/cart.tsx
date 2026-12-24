@@ -16,8 +16,8 @@ import { toast } from "sonner";
 
 import { authClient } from "../lib/auth-client";
 import { productSummary } from "../lib/product-summary";
-import { SHIPPING_FLAT_RATE, SHIPPING_THRESHOLD } from "../lib/shipping";
 import { privatePageHead } from "../lib/seo";
+import { SHIPPING_FLAT_RATE, SHIPPING_THRESHOLD } from "../lib/shipping";
 import type { CartItem, ColorId, SolidColorId } from "../lib/store";
 import { useCart, HEX_COLORS, FONTS, SOLID_HEX_COLORS } from "../lib/store";
 
