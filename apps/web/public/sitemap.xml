@@ -3,6 +3,8 @@
   <url><loc>https://glowinghousenumbers.com/</loc><priority>1.0</priority></url>
   <url><loc>https://glowinghousenumbers.com/shop</loc><priority>0.8</priority></url>
   <url><loc>https://glowinghousenumbers.com/about</loc><priority>0.8</priority></url>
+  <url><loc>https://glowinghousenumbers.com/policies</loc><priority>0.5</priority></url>
+  <url><loc>https://glowinghousenumbers.com/privacy</loc><priority>0.3</priority></url>
   <url><loc>https://glowinghousenumbers.com/shop/0</loc><priority>0.6</priority></url>
   <url><loc>https://glowinghousenumbers.com/shop/1</loc><priority>0.6</priority></url>
   <url><loc>https://glowinghousenumbers.com/shop/2</loc><priority>0.6</priority></url>

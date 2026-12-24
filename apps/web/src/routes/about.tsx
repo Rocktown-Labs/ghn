@@ -25,6 +25,10 @@ const AboutComponent = () => (
         "Where we are today",
         "The design tool is a preview. We’re working on printable models and checking how the finishes look outdoors. The glow you see on screen illustrates the effect we’re aiming for.",
       ],
+      [
+        "Material and glow care",
+        "Every character is printed in Bambu Lab PLA, which starts to soften around 55–60°C (131–140°F). It does best on covered porches, shaded entries, mailboxes and in mild climates; avoid dark finishes in direct afternoon sun in extreme heat. UV Glow charges from daylight. Green and Blue glow brightest and longest, while Yellow, Orange and Pink glow softer and fade sooner.",
+      ],
     ].map(([heading, body]) => (
       <section
         key={heading}
@@ -40,6 +44,16 @@ const AboutComponent = () => (
     >
       Preview your address →
     </Link>
+    <p className="mt-6 text-sm text-neutral-400">
+      Lead times, shipping, returns and care are on our{" "}
+      <Link
+        to="/policies"
+        className="text-[#A1FFAC] underline underline-offset-4"
+      >
+        policies page
+      </Link>
+      .
+    </p>
   </main>
 );
 

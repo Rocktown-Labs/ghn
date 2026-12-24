@@ -13,6 +13,8 @@ import {
   serializeJsonLd,
   shopCharacterHead,
 } from "../lib/seo";
+import { Route as PoliciesRoute } from "../routes/policies";
+import { Route as PrivacyRoute } from "../routes/privacy";
 
 type Tag = Record<string, string>;
 const metaValue = (head: { meta: unknown[] }, key: string) =>
@@ -108,6 +110,22 @@ describe("buildPageHead", () => {
   });
 });
 
+describe("policy pages", () => {
+  it("are indexable and self-canonical", () => {
+    for (const [route, path] of [
+      [PoliciesRoute, "/policies"],
+      [PrivacyRoute, "/privacy"],
+    ] as const) {
+      const head = route.options.head?.({} as never) as {
+        links: unknown[];
+        meta: unknown[];
+      };
+      expect(canonicalOf(head)).toBe(`${SITE_URL}${path}`);
+      expect(metaValue(head, "description")).toBeTruthy();
+    }
+  });
+});
+
 describe("shopCharacterHead", () => {
   it("builds a unique product head for a valid character", () => {
     const head = shopCharacterHead("a");
@@ -177,6 +195,8 @@ describe("sitemap.xml", () => {
       `${SITE_URL}/`,
       `${SITE_URL}/shop`,
       `${SITE_URL}/about`,
+      `${SITE_URL}/policies`,
+      `${SITE_URL}/privacy`,
       ...SHOP_CHARACTERS.map((c) => `${SITE_URL}/shop/${c}`),
     ];
     expect(locs.toSorted()).toEqual(expected.toSorted());

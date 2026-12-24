@@ -6,7 +6,7 @@ import SignUpForm from "@/components/sign-up-form";
 import { privatePageHead } from "@/lib/seo";
 
 const RouteComponent = () => {
-  const [showSignIn, setShowSignIn] = useState(false);
+  const [showSignIn, setShowSignIn] = useState(true);
 
   return showSignIn ? (
     <SignInForm onSwitchToSignUp={() => setShowSignIn(false)} />

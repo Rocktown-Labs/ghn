@@ -1,6 +1,11 @@
 import { describe, it, expect } from "bun:test";
 
-import { CustomPrintConfigSchema, generateConfigId, SIZES } from "../lib/store";
+import {
+  CustomPrintConfigSchema,
+  generateConfigId,
+  SIZES,
+  SOLID_SIZES,
+} from "../lib/store";
 
 describe("Glowing House Numbers Configuration Validation (Zod)", () => {
   it("should successfully validate correct configurations", () => {
@@ -99,6 +104,11 @@ describe("Glowing House Numbers Sizing and Price Checks", () => {
     expect(SIZES.small.price).toBe(9.99);
     expect(SIZES.medium.price).toBe(14.99);
     expect(SIZES.large.price).toBe(19.99);
+  });
+
+  it("lists the Small size as 3 in wide by 2 in tall by 1 in deep", () => {
+    expect(SIZES.small.dimensions).toBe('3" × 2" × 1"');
+    expect(SOLID_SIZES.small.dimensions).toBe('3" × 2" × 1"');
   });
 
   it("should verify deterministic config ID generation", () => {

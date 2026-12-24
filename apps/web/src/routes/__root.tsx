@@ -7,6 +7,7 @@ import {
 } from "@tanstack/react-router";
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 
+import Footer from "../components/footer";
 import Header from "../components/header";
 import { rootHead } from "../lib/seo";
 import { CartProvider } from "../lib/store";
@@ -26,6 +27,7 @@ const RootDocument = () => (
           <Header />
           <div className="pb-24 pt-4 md:pb-0 md:pt-32">
             <Outlet />
+            <Footer />
           </div>
         </div>
         <Toaster richColors />

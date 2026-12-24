@@ -266,6 +266,27 @@ const BundleInfo = () => (
             {SHIPPING_THRESHOLD} or more ship free.
           </p>
         </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 py-6">
+          <h3 className="md:col-span-5 text-base font-semibold text-white">
+            Where do they hold up best?
+          </h3>
+          <p className="md:col-span-7 text-sm text-neutral-300 leading-relaxed">
+            Every character is printed in Bambu Lab PLA, which starts to soften
+            around 55–60°C (131–140°F). They do best on covered porches, shaded
+            entries, mailboxes and in mild climates. Avoid dark finishes in
+            direct afternoon sun in extreme heat. Green and Blue glow brightest
+            and longest; Yellow, Orange and Pink glow softer and fade sooner.
+            See{" "}
+            <Link
+              to="/policies"
+              className="text-[#A1FFAC] underline underline-offset-4"
+            >
+              shipping, returns and care
+            </Link>{" "}
+            for details.
+          </p>
+        </div>
       </div>
 
       <div>
