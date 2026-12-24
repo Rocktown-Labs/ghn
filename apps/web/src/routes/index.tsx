@@ -8,6 +8,12 @@ import BundleInfo from "../components/bundle-info";
 import { ColorGrid } from "../components/color-grid";
 import ThreeNumberCustomizer from "../components/three-number-customizer";
 import { productSummary } from "../lib/product-summary";
+import {
+  DEFAULT_DESCRIPTION,
+  DEFAULT_TITLE,
+  buildPageHead,
+  bundleProductJsonLd,
+} from "../lib/seo";
 import { getFreeShippingRemaining, SHIPPING_THRESHOLD } from "../lib/shipping";
 import type { ColorId, SizeId, FontId, SolidColorId } from "../lib/store";
 import {
@@ -389,4 +395,11 @@ export const Route = createFileRoute("/")({
     }
   },
   component: HomeComponent,
+  head: () =>
+    buildPageHead({
+      description: DEFAULT_DESCRIPTION,
+      jsonLd: bundleProductJsonLd(),
+      path: "/",
+      title: DEFAULT_TITLE,
+    }),
 });

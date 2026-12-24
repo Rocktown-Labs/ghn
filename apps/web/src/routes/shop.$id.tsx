@@ -18,6 +18,7 @@ import { toast } from "sonner";
 import { ColorGrid } from "../components/color-grid";
 import ThreeNumberCustomizer from "../components/three-number-customizer";
 import { productSummary } from "../lib/product-summary";
+import { shopCharacterHead } from "../lib/seo";
 import type { ColorId, SizeId, FontId, SolidColorId } from "../lib/store";
 import {
   useCart,
@@ -384,4 +385,5 @@ const ProductDetailComponent = () => {
 
 export const Route = createFileRoute("/shop/$id")({
   component: ProductDetailComponent,
+  head: ({ params }) => shopCharacterHead(params.id),
 });
