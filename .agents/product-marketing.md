@@ -14,11 +14,11 @@ _Last updated: 2026-12-17_
 - **Product type:** Print-on-demand eCommerce (custom 3D-printed architectural characters).
 - **Business model & Pricing (verified in `store.tsx` and `checkout.ts`):**
   - **Homepage Bundle:** 1 to 5 alphanumeric characters in one matching line, finish/color, size, and typeface. Priced per character:
-    - **GHN UV Glow (5 fluorescent colors):** Small (`2" × 3" × 1"`) **$9.99** / char, Medium (`4" × 3" × 1"`) **$14.99** / char, Large (`6" × 4" × 1"`) **$19.99** / char.
-    - **Envision3D Non-Glow (14 colors across Basic Solid, Matte Finish, Metallic Silk):** Small (`2" × 3" × 1"`) **$7.99** / char, Medium (`4" × 3" × 1"`) **$11.99** / char, Large (`6" × 4" × 1"`) **$15.99** / char.
+    - **GHN UV Glow (5 fluorescent colors):** Small (`3" × 2" × 1"`) **$9.99** / char, Medium (`4" × 3" × 1"`) **$14.99** / char, Large (`6" × 4" × 1"`) **$19.99** / char.
+    - **Envision3D Non-Glow (14 colors across Basic Solid, Matte Finish, Metallic Silk):** Small (`3" × 2" × 1"`) **$7.99** / char, Medium (`4" × 3" × 1"`) **$11.99** / char, Large (`6" × 4" × 1"`) **$15.99** / char.
   - **Internal technical note (not customer-facing):** `BUNDLE_LIMIT` (default `100` in backend config) acts solely as an internal backend threshold that switches `/` to `/shop` if triggered, and **must not be displayed or marketed to visitors**.
   - **Individual Characters (`/shop` and `/shop/$id`):** Same per-character pricing for buyers who need more than 5 characters or want to mix finishes, colors, or sizes.
-  - **Shipping (`checkout.ts` and `cart.tsx`):** US shipping only at checkout (`US` address schema). **$4.99** flat rate under $50; **free US shipping on orders $50+**.
+  - **Shipping (`checkout.ts` and `cart.tsx`):** US shipping only at checkout (`US` address schema). **$6.99** flat rate under $50; **free US shipping on orders $50+**.
   - **Current product stage (`about.tsx` and `docs/store-launch.md`):** Checkout is gated (`LIVE_CHECKOUT` disabled by default) while printable glyph files, hardware/fit, and outdoor finish behavior are tested before shipping. `[Needs confirmation: exact included mounting hardware, spacer depth, paper drilling template, and production lead times before LIVE_CHECKOUT is enabled.]`
 
 ---
@@ -92,7 +92,7 @@ _(Primarily B2C / single-buyer purchase; included lightly for residential trade 
 | **"What is the difference between the homepage bundle and Shop?"**    | The homepage bundle lets you build 1 to 5 matching characters in one click. If you need 6+ characters or want to mix colors, sizes, or finishes, order individual characters in `/shop`.                                                                                                 |
 | **"Do I need wiring or batteries for the UV Glow line?"**             | No wiring or batteries are needed. GHN's UV Glow line is designed for the 3D-printed material itself to glow after dark, though the on-screen 3D canvas is a preview and final outdoor glow/finish checks are still underway before shipping.                                            |
 | **"What are the non-glow colors made from, and what do they cost?"**  | Envision3D finishes use Bambu Lab PLA (Basic, Matte, and Metallic Silk) across 14 colors starting at $7.99 per Small character, $11.99 Medium, and $15.99 Large. `[Needs confirmation: material spec for the GHN UV Glow line. May 2026 doc claimed PETG, which is unverified in code.]` |
-| **"How much is shipping?"**                                           | Standard US shipping is $4.99, and orders of $50 or more ship free.                                                                                                                                                                                                                      |
+| **"How much is shipping?"**                                           | Standard US shipping is $6.99, and orders of $50 or more ship free.                                                                                                                                                                                                                      |
 | **"Are these ready to ship today?"**                                  | `[Pre-launch / remove or update when LIVE_CHECKOUT opens]` We are currently finishing hardware, fit, and outdoor finish testing before enabling live orders.                                                                                                                             |
 
 - **Anti-persona:** Buyers who want traditional cast-iron, hand-carved wood, or flush-mounted vintage plaques, or anyone outside the US (checkout currently validates US shipping addresses only).
@@ -138,8 +138,8 @@ _(Primarily B2C / single-buyer purchase; included lightly for residential trade 
 
 - **Verified product facts:**
   - Interactive 3D WebGL preview (`Front`, `Angle`, `Side` + drag rotation) with live spacer geometry.
-  - 19 total colors (5 UV Glow + 14 Envision3D), 3 sizes (`2" × 3" × 1"`, `4" × 3" × 1"`, `6" × 4" × 1"`), 4 typefaces.
-  - Transparent shipping: $4.99 US flat rate, free at $50+.
+  - 19 total colors (5 UV Glow + 14 Envision3D), 3 sizes (`3" × 2" × 1"`, `4" × 3" × 1"`, `6" × 4" × 1"`), 4 typefaces.
+  - Transparent shipping: $6.99 US flat rate, free at $50+.
 - **Testimonials / Customer Metrics:** `[None verified yet; collect after first shipments.]`
 
 ---

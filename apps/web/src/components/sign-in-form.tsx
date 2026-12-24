@@ -9,6 +9,7 @@ import z from "zod";
 
 import { authClient } from "@/lib/auth-client";
 
+import { SUPPORT_EMAIL } from "../lib/site";
 import Loader from "./loader";
 
 export default function SignInForm({
@@ -118,10 +119,10 @@ export default function SignInForm({
           <p className="text-[11px] text-neutral-500 font-medium">
             Questions about an order? Email{" "}
             <a
-              href="mailto:support@glowinghousenumbers.com"
+              href={`mailto:${SUPPORT_EMAIL}`}
               className="text-neutral-300 underline underline-offset-2 hover:text-white"
             >
-              support@glowinghousenumbers.com
+              {SUPPORT_EMAIL}
             </a>
             .
           </p>

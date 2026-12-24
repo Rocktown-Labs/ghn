@@ -2,8 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
 import { SITE_NAME, buildPageHead } from "../lib/seo";
-
-const SUPPORT_EMAIL = "support@glowinghousenumbers.com";
+import { SUPPORT_EMAIL } from "../lib/site";
 
 const SECTIONS: readonly { body: ReactNode; heading: string }[] = [
   {

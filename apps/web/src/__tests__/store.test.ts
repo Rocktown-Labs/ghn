@@ -106,7 +106,7 @@ describe("Glowing House Numbers Sizing and Price Checks", () => {
     expect(SIZES.large.price).toBe(19.99);
   });
 
-  it("lists the Small size as 3 in wide by 2 in tall by 1 in deep", () => {
+  it("lists Small as 3 in tall by 2 in wide by 1 in deep (H × W × D)", () => {
     expect(SIZES.small.dimensions).toBe('3" × 2" × 1"');
     expect(SOLID_SIZES.small.dimensions).toBe('3" × 2" × 1"');
   });

@@ -3,8 +3,7 @@ import type { ReactNode } from "react";
 
 import { SITE_NAME, buildPageHead } from "../lib/seo";
 import { SHIPPING_FLAT_RATE, SHIPPING_THRESHOLD } from "../lib/shipping";
-
-const SUPPORT_EMAIL = "support@glowinghousenumbers.com";
+import { GLOW_CARE, PLA_CARE, SUPPORT_EMAIL } from "../lib/site";
 
 const SupportLink = () => (
   <a
@@ -40,8 +39,8 @@ const SECTIONS: readonly { body: ReactNode; heading: string }[] = [
   {
     body: (
       <p>
-        Applicable sales tax, where required, is shown at checkout before you
-        pay.
+        We don’t add sales tax at checkout today. If we start collecting it
+        where required, it will be shown at checkout before you pay.
       </p>
     ),
     heading: "Sales tax",
@@ -69,17 +68,8 @@ const SECTIONS: readonly { body: ReactNode; heading: string }[] = [
   {
     body: (
       <>
-        <p>
-          Every character is printed in Bambu Lab PLA, which starts to soften
-          around 55–60°C (131–140°F). They do best on covered porches, shaded
-          entries, mailboxes and in mild climates. Avoid dark finishes in
-          direct, unshaded afternoon sun in extreme heat.
-        </p>
-        <p>
-          UV Glow is strontium aluminate PLA. Daylight or UV light charges it,
-          with no wires or batteries. Green and Blue glow brightest and longest;
-          Yellow, Orange and Pink glow softer and fade sooner.
-        </p>
+        <p>{PLA_CARE}</p>
+        <p>{GLOW_CARE}</p>
       </>
     ),
     heading: "Material and glow care",

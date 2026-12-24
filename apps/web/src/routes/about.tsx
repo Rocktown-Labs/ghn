@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 
 import { SITE_NAME, buildPageHead } from "../lib/seo";
+import { GLOW_CARE, PLA_CARE } from "../lib/site";
 
 const AboutComponent = () => (
   <main className="mx-auto max-w-5xl px-6 py-14 text-white">
@@ -25,10 +26,7 @@ const AboutComponent = () => (
         "Where we are today",
         "The design tool is a preview. We’re working on printable models and checking how the finishes look outdoors. The glow you see on screen illustrates the effect we’re aiming for.",
       ],
-      [
-        "Material and glow care",
-        "Every character is printed in Bambu Lab PLA, which starts to soften around 55–60°C (131–140°F). It does best on covered porches, shaded entries, mailboxes and in mild climates; avoid dark finishes in direct afternoon sun in extreme heat. UV Glow charges from daylight. Green and Blue glow brightest and longest, while Yellow, Orange and Pink glow softer and fade sooner.",
-      ],
+      ["Material and glow care", `${PLA_CARE} ${GLOW_CARE}`],
     ].map(([heading, body]) => (
       <section
         key={heading}

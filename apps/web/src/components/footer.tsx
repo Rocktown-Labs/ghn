@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 
-const SUPPORT_EMAIL = "support@glowinghousenumbers.com";
+import { SUPPORT_EMAIL } from "../lib/site";
 
 const LINK_CLASS = "text-neutral-300 transition-colors hover:text-white";
 
