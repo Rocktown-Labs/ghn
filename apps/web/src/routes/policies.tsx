@@ -3,7 +3,12 @@ import type { ReactNode } from "react";
 
 import { SITE_NAME, buildPageHead } from "../lib/seo";
 import { SHIPPING_FLAT_RATE, SHIPPING_THRESHOLD } from "../lib/shipping";
-import { GLOW_CARE, PLA_CARE, SUPPORT_EMAIL } from "../lib/site";
+import {
+  GLOW_CARE,
+  PLA_CARE,
+  RETURN_ADDRESS,
+  SUPPORT_EMAIL,
+} from "../lib/site";
 
 const SupportLink = () => (
   <a
@@ -81,11 +86,11 @@ const SECTIONS: readonly { body: ReactNode; heading: string }[] = [
           Email <SupportLink /> with your order number for any question.
         </p>
         <address className="not-italic">
-          Glowing House Numbers
+          {SITE_NAME}
           <br />
-          13 Cloverdale Blvd
+          {RETURN_ADDRESS.street}
           <br />
-          Searcy, AR 72143
+          {RETURN_ADDRESS.cityStateZip}
         </address>
       </>
     ),

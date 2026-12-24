@@ -118,9 +118,18 @@ const CartComponent = () => {
   const [email, setEmail] = React.useState("");
   const [checkingOut, setCheckingOut] = React.useState(false);
   const [mounted, setMounted] = React.useState(false);
+  const [checkoutCanceled, setCheckoutCanceled] = React.useState(false);
 
   React.useEffect(() => {
     setMounted(true);
+    // Stripe sends canceled checkouts back to /cart?checkout_canceled=true.
+    // Show the notice once, then drop the param so reloads don't repeat it.
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("checkout_canceled") === "true") {
+      setCheckoutCanceled(true);
+      url.searchParams.delete("checkout_canceled");
+      window.history.replaceState(window.history.state, "", url);
+    }
   }, []);
 
   React.useEffect(() => {
@@ -244,11 +253,6 @@ const CartComponent = () => {
     }
   };
 
-  const checkoutCanceled =
-    mounted &&
-    new URLSearchParams(window.location.search).get("checkout_canceled") ===
-      "true";
-
   const confirmation = useReceipt(mounted);
   if (confirmation) {
     return confirmation;
@@ -292,7 +296,7 @@ const CartComponent = () => {
           )}
         </section>
 
-        {checkoutCanceled && (
+        {checkoutCanceled && cart.length > 0 && (
           <output className="mb-8 block rounded-2xl border border-neutral-800 bg-neutral-900/40 px-5 py-4 text-sm text-neutral-300">
             Checkout was canceled. Your cart is still saved and you were not
             charged.
