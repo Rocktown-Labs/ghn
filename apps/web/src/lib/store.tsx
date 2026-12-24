@@ -75,25 +75,34 @@ export const SIZE_OPTIONS = Object.values(SIZES);
 
 // 1.2 Envision3D (Solid non-fluorescent colors using official Bambu Lab PLA Basic, Matte, and Metallic)
 export const SOLID_HEX_COLORS = {
-  // Basic Solids (PLA Basic)
-  white: "#F3F4F6", // Jade White
-  black: "#1F2937", // Charcoal Black
-  red: "#EF4444", // Cyber Red
-  green: "#10B981", // Bambu Green
-  blue: "#3B82F6", // Ocean Blue
-  orange: "#F97316", // Sunset Orange
-  yellow: "#EAB308", // Sunlight Yellow
-
-  // Matte Finishes (PLA Matte)
-  matteBlack: "#111827", // Matte Black
-  matteWhite: "#FAFAFA", // Matte White
-  matteGray: "#6B7280", // Matte Slate Gray
-  matteTan: "#C2A675", // Matte Desert Tan
-
-  // Metallics (PLA Silk / Metal)
-  gold: "#D4AF37", // Metallic Gold
-  silver: "#C0C0C0", // Metallic Silver
-  bronze: "#CD7F32", // Metallic Bronze
+  // Charcoal Black
+  black: "#1F2937",
+  // Ocean Blue
+  blue: "#3B82F6",
+  // Metallic Bronze
+  bronze: "#CD7F32",
+  // Metallic Gold
+  gold: "#D4AF37",
+  // Bambu Green
+  green: "#10B981",
+  // Matte Black
+  matteBlack: "#111827",
+  // Matte Slate Gray
+  matteGray: "#6B7280",
+  // Matte Desert Tan
+  matteTan: "#C2A675",
+  // Matte White
+  matteWhite: "#FAFAFA",
+  // Sunset Orange
+  orange: "#F97316",
+  // Cyber Red
+  red: "#EF4444",
+  // Metallic Silver
+  silver: "#C0C0C0",
+  // Jade White
+  white: "#F3F4F6",
+  // Sunlight Yellow
+  yellow: "#EAB308",
 } as const;
 
 export type SolidColorId = keyof typeof SOLID_HEX_COLORS;
@@ -255,7 +264,7 @@ export const CustomPrintConfigSchema = z.object({
     .string()
     .min(1, { message: "Must specify at least one number." })
     .max(5, { message: "Bundles support up to 5 numbers max." })
-    .regex(/^[0-9A-Za-z]+$/, {
+    .regex(/^[0-9A-Za-z]+$/u, {
       message: "Only letters and numbers are supported for custom printing.",
     }),
   font: z.enum(["modern", "serif", "stencil", "script"]),
@@ -298,11 +307,11 @@ export interface CartContextType {
 const CartContext = React.createContext<CartContextType | undefined>(undefined);
 
 // Generate a deterministic ID based on all customization parameters
-export function generateConfigId(
+export const generateConfigId = (
   config: Omit<CustomPrintConfig, "price" | "line"> & {
     line?: "ghn" | "envision3d";
   }
-): string {
+): string => {
   const parts = [
     config.line || "ghn",
     config.type,
@@ -312,9 +321,9 @@ export function generateConfigId(
     config.font,
   ];
   return parts.join("-");
-}
+};
 
-export function CartProvider({ children }: { children: React.ReactNode }) {
+export const CartProvider = ({ children }: { children: React.ReactNode }) => {
   const [cart, setCart] = React.useState<CartItem[]>([]);
   const [isLoaded, setIsLoaded] = React.useState(false);
 
@@ -458,12 +467,12 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
-}
+};
 
-export function useCart() {
+export const useCart = () => {
   const context = React.useContext(CartContext);
   if (context === undefined) {
     throw new Error("useCart must be used within a CartProvider");
   }
   return context;
-}
+};

@@ -1,6 +1,7 @@
 import { Button } from "@ghn/ui/components/button";
 import {
   createFileRoute,
+  getRouteApi,
   Link,
   Outlet,
   redirect,
@@ -12,30 +13,10 @@ import { getUser } from "@/functions/get-user";
 import { authClient } from "@/lib/auth-client";
 import { privatePageHead } from "@/lib/seo";
 
-export const Route = createFileRoute("/admin")({
-  beforeLoad: async () => {
-    const session = await getUser();
-    return { session };
-  },
-  component: AdminLayoutComponent,
-  head: () => privatePageHead("Admin", "/admin"),
-  loader: async ({ context }) => {
-    if (!context.session) {
-      throw redirect({
-        to: "/login",
-      });
-    }
-    const user = context.session.user as { role?: string };
-    if (user.role !== "admin") {
-      throw redirect({
-        to: "/dashboard",
-      });
-    }
-  },
-});
+const routeApi = getRouteApi("/admin");
 
-function AdminLayoutComponent() {
-  const { session } = Route.useRouteContext();
+const AdminLayoutComponent = () => {
+  const { session } = routeApi.useRouteContext();
   const router = useRouter();
 
   const handleSignOut = async () => {
@@ -106,4 +87,26 @@ function AdminLayoutComponent() {
       </main>
     </div>
   );
-}
+};
+
+export const Route = createFileRoute("/admin")({
+  beforeLoad: async () => {
+    const session = await getUser();
+    return { session };
+  },
+  component: AdminLayoutComponent,
+  head: () => privatePageHead("Admin", "/admin"),
+  loader: ({ context }) => {
+    if (!context.session) {
+      throw redirect({
+        to: "/login",
+      });
+    }
+    const user = context.session.user as { role?: string };
+    if (user.role !== "admin") {
+      throw redirect({
+        to: "/dashboard",
+      });
+    }
+  },
+});

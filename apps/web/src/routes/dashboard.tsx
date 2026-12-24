@@ -1,27 +1,18 @@
 import { Button } from "@ghn/ui/components/button";
-import { createFileRoute, Link, redirect } from "@tanstack/react-router";
+import {
+  createFileRoute,
+  getRouteApi,
+  Link,
+  redirect,
+} from "@tanstack/react-router";
 
 import { getUser } from "@/functions/get-user";
 import { privatePageHead } from "@/lib/seo";
 
-export const Route = createFileRoute("/dashboard")({
-  beforeLoad: async () => {
-    const session = await getUser();
-    return { session };
-  },
-  component: RouteComponent,
-  head: () => privatePageHead("Your Account", "/dashboard"),
-  loader: async ({ context }) => {
-    if (!context.session) {
-      throw redirect({
-        to: "/login",
-      });
-    }
-  },
-});
+const routeApi = getRouteApi("/dashboard");
 
-function RouteComponent() {
-  const { session } = Route.useRouteContext();
+const RouteComponent = () => {
+  const { session } = routeApi.useRouteContext();
   const user = session?.user as { role?: string } | undefined;
   const isAdmin = user?.role === "admin";
 
@@ -91,4 +82,20 @@ function RouteComponent() {
       </div>
     </div>
   );
-}
+};
+
+export const Route = createFileRoute("/dashboard")({
+  beforeLoad: async () => {
+    const session = await getUser();
+    return { session };
+  },
+  component: RouteComponent,
+  head: () => privatePageHead("Your Account", "/dashboard"),
+  loader: ({ context }) => {
+    if (!context.session) {
+      throw redirect({
+        to: "/login",
+      });
+    }
+  },
+});

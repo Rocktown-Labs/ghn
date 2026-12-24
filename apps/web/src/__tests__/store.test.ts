@@ -64,7 +64,8 @@ describe("Glowing House Numbers Configuration Validation (Zod)", () => {
   it("should reject special characters in digit inputs", () => {
     const invalidConfig = {
       color: "blue",
-      digits: "3-A", // hyphens not allowed in our 3D extrusion
+      // Hyphens are not allowed in our 3D extrusion
+      digits: "3-A",
       font: "modern",
       price: 14.99,
       size: "medium",
@@ -81,11 +82,11 @@ describe("Glowing House Numbers Configuration Validation (Zod)", () => {
 
   it("should reject unrecognized sizes, colors, or fonts", () => {
     const invalidConfig = {
-      color: "rainbow", // invalid color
+      color: "rainbow",
       digits: "9",
-      font: "comic-sans", // invalid font
+      font: "comic-sans",
       price: 100,
-      size: "gargantuan", // invalid size
+      size: "gargantuan",
       type: "individual",
     };
     const parsed = CustomPrintConfigSchema.safeParse(invalidConfig);
@@ -121,8 +122,17 @@ describe("Glowing House Numbers Sizing and Price Checks", () => {
     const idB = generateConfigId(configB);
 
     // Should strip whitespace and normalize uppercase for deterministic grouping
-    expect(idA).toBe("individual-101-green-medium-modern");
+    // Defaults to the GHN line when none is given
+    expect(idA).toBe("ghn-individual-101-green-medium-modern");
     expect(idA).toBe(idB);
+
+    const solidId = generateConfigId({
+      ...configB,
+      color: "black",
+      line: "envision3d",
+    });
+    expect(solidId).toBe("envision3d-individual-101-black-medium-modern");
+    expect(solidId).not.toBe(idA);
   });
 
   it("should differentiate config IDs when configurations vary", () => {
@@ -135,7 +145,7 @@ describe("Glowing House Numbers Sizing and Price Checks", () => {
     };
 
     const configB = {
-      color: "pink" as const, // pink color variant
+      color: "pink" as const,
       digits: "101",
       font: "modern" as const,
       size: "medium" as const,
