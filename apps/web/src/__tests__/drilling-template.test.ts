@@ -145,4 +145,18 @@ describe("1:1 drilling template generator", () => {
     expect(pdfText).toContain("SPLICE LINE \\(ALIGN WITH PAGE 2\\)");
     expect(pdfText).toContain("SPLICE LINE \\(ALIGN WITH PAGE 1\\)");
   });
+
+  test('keeps per-character dy/dx callouts separate for repeated digits like "88"', async () => {
+    const font = await loadFont("modern");
+    const model = buildTemplateModel(font, {
+      color: "green",
+      digits: "88",
+      font: "modern",
+      size: "medium",
+    });
+
+    const svg = generateTemplateSvg(model);
+    const matches = svg.match(/8: dy=61\.4mm, dx=47\.4mm/gu) ?? [];
+    expect(matches).toHaveLength(2);
+  });
 });

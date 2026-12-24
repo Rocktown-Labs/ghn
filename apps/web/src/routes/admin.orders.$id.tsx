@@ -196,13 +196,20 @@ const AdminOrderDetailComponent = () => {
         const svgs = generateTemplateSvgs(model);
         for (const [idx, svg] of svgs.entries()) {
           const suffix = svgs.length > 1 ? `-p${idx + 1}` : "";
-          triggerBlobDownload(
-            new Blob([svg], { type: "image/svg+xml;charset=utf-8" }),
-            `${baseName}${suffix}.svg`
-          );
+          const filename = `${baseName}${suffix}.svg`;
+          const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+          if (idx === 0) {
+            triggerBlobDownload(blob, filename);
+          } else {
+            setTimeout(() => triggerBlobDownload(blob, filename), idx * 150);
+          }
         }
       }
-      toast.success(`Downloaded 1:1 ${format.toUpperCase()} drilling template`);
+      const pageNote =
+        model.pages.length > 1 ? ` (${model.pages.length} pages)` : "";
+      toast.success(
+        `Downloaded 1:1 ${format.toUpperCase()} drilling template${pageNote}`
+      );
     } catch (error: unknown) {
       toast.error(
         error instanceof Error

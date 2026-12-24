@@ -9,7 +9,11 @@ export const serverFetch = async (
   const workers = await import("cloudflare:workers").catch(() => null);
   const api = (workers?.env as { API?: ServiceBinding } | undefined)?.API;
   if (api) {
-    return api.fetch(new Request(input, init));
+    const req =
+      input instanceof Request && init === undefined
+        ? input.clone()
+        : new Request(input instanceof Request ? input.clone() : input, init);
+    return api.fetch(req);
   }
   return fetch(input, init);
 };

@@ -40,6 +40,7 @@ export interface TemplateShape {
 export interface TemplateHole {
   id: string;
   char: string;
+  charIndex: number;
   x: number;
   y: number;
 }
@@ -70,7 +71,6 @@ export interface TemplateModel {
   pageH: number;
   scale: number;
   pages: TemplatePage[];
-  holes: TemplateHole[];
 }
 
 export interface BuildTemplateInput {
@@ -149,14 +149,16 @@ export const buildTemplateModel = (
 
   const scale = computeFontScaleForSize(font, input.size);
   const rawShapes: TemplateShape[] = [];
+  const rawHoles: TemplateHole[] = [];
 
   let advance = 0;
+  let holeIdx = 1;
   let minX = Number.POSITIVE_INFINITY;
   let minY = Number.POSITIVE_INFINITY;
   let maxX = Number.NEGATIVE_INFINITY;
   let maxY = Number.NEGATIVE_INFINITY;
 
-  for (const ch of digits) {
+  for (const [charIndex, ch] of [...digits].entries()) {
     const glyph = font.data.glyphs[ch];
     if (!glyph) {
       throw new Error(`Unsupported character "${ch}" in font "${input.font}"`);
@@ -189,23 +191,15 @@ export const buildTemplateModel = (
       }
       rawShapes.push({ counters, outer });
     }
-  }
 
-  // Exact hole coordinates from shared mountPoints() helper
-  let holeIdx = 1;
-  let charCursor = 0;
-  const rawHoles: TemplateHole[] = [];
-  for (const ch of digits) {
     const pts = mountPoints(font, ch, scale);
-    const glyph = font.data.glyphs[ch];
-    const offsetMm = charCursor * scale;
-    charCursor += glyph.ha / font.data.resolution;
-    for (const pt of pts) {
+    for (const holePt of pts) {
       rawHoles.push({
         char: ch,
+        charIndex,
         id: `H${holeIdx}`,
-        x: pt.x + offsetMm,
-        y: pt.y,
+        x: holePt.x + offsetMm,
+        y: holePt.y,
       });
       holeIdx += 1;
     }
@@ -213,7 +207,10 @@ export const buildTemplateModel = (
 
   const contentW = maxX - minX;
   const contentH = maxY - minY;
-  const offsetY = 46 + (118 - contentH) / 2 - minY;
+  const bandBottomMm = 27;
+  const bandTopMm = LETTER_H_MM - 36;
+  const offsetY =
+    bandBottomMm + (bandTopMm - bandBottomMm - contentH) / 2 - minY;
 
   const makePage = (
     pageNumber: number,
@@ -262,7 +259,6 @@ export const buildTemplateModel = (
     color: input.color ?? "standard",
     digits,
     fontKey: input.font,
-    holes: pages[0].holes,
     orderId: input.orderId ?? "CUSTOM",
     pageH: LETTER_H_MM,
     pageW: LETTER_W_MM,
@@ -344,7 +340,7 @@ const renderPageSvg = (model: TemplateModel, page: TemplatePage): string => {
     .join("\n    ");
 
   const { firstHole, lastHole } = findHorizontalSpanHoles(page.holes);
-  const dimY = toSvgY(page.spanMaxY) - 10;
+  const dimY = Math.max(39, toSvgY(page.spanMaxY) - 6);
 
   let horizDims = "";
   if (firstHole && lastHole && page.holes.length >= 2) {
@@ -360,18 +356,20 @@ const renderPageSvg = (model: TemplateModel, page: TemplatePage): string => {
 
   const holesByChar = new Map<string, TemplateHole[]>();
   for (const h of visibleHoles) {
-    const arr = holesByChar.get(h.char) ?? [];
+    const key = `${h.charIndex}:${h.char}`;
+    const arr = holesByChar.get(key) ?? [];
     arr.push(h);
-    holesByChar.set(h.char, arr);
+    holesByChar.set(key, arr);
   }
   let vertDims = "";
   let sideToggle = 0;
-  for (const [ch, list] of holesByChar) {
+  for (const list of holesByChar.values()) {
     if (list.length >= 2) {
       const { hi, lo } = findVerticalSpanHoles(list);
       if (!lo || !hi) {
         continue;
       }
+      const ch = lo.char;
       const dyMm = hi.y - lo.y;
       const dxMm = Math.abs(hi.x - lo.x);
       const isLeft = sideToggle % 2 === 0;
@@ -420,7 +418,7 @@ const renderPageSvg = (model: TemplateModel, page: TemplatePage): string => {
 <svg xmlns="http://www.w3.org/2000/svg" width="${model.pageW}mm" height="${model.pageH}mm" viewBox="0 0 ${model.pageW} ${model.pageH}">
   <defs>
     <clipPath id="${clipId}">
-      <rect x="${BORDER_MARGIN_MM}" y="36" width="${f(model.pageW - BORDER_MARGIN_MM * 2)}" height="${f(model.pageH - 68)}"/>
+      <rect x="${BORDER_MARGIN_MM}" y="35.5" width="${f(model.pageW - BORDER_MARGIN_MM * 2)}" height="${f(model.pageH - 61.5)}"/>
     </clipPath>
   </defs>
   <rect x="0" y="0" width="${model.pageW}" height="${model.pageH}" fill="#FFFFFF"/>
@@ -553,7 +551,7 @@ const drawPdfDimensionsAndHoles = (
 ) => {
   const { firstHole, lastHole } = findHorizontalSpanHoles(page.holes);
   if (page.holes.length >= 2 && firstHole && lastHole) {
-    const dimY = page.spanMaxY + 10;
+    const dimY = Math.min(model.pageH - 39, page.spanMaxY + 6);
     const spanMm = lastHole.x - firstHole.x;
     const spanIn = spanMm / 25.4;
 
@@ -585,12 +583,13 @@ const drawPdfDimensionsAndHoles = (
   );
   const holesByChar = new Map<string, TemplateHole[]>();
   for (const h of visibleHoles) {
-    const arr = holesByChar.get(h.char) ?? [];
+    const key = `${h.charIndex}:${h.char}`;
+    const arr = holesByChar.get(key) ?? [];
     arr.push(h);
-    holesByChar.set(h.char, arr);
+    holesByChar.set(key, arr);
   }
   let sideToggle = 0;
-  for (const [ch, list] of holesByChar) {
+  for (const list of holesByChar.values()) {
     if (list.length < 2) {
       continue;
     }
@@ -598,6 +597,7 @@ const drawPdfDimensionsAndHoles = (
     if (!lo || !hi) {
       continue;
     }
+    const ch = lo.char;
     const dyMm = hi.y - lo.y;
     const dxMm = Math.abs(hi.x - lo.x);
     const isLeft = sideToggle % 2 === 0;
@@ -729,7 +729,7 @@ const buildPdfPageStream = (
   // Clip glyph geometry, callouts, and crosshairs to printable interior
   push("q");
   push(
-    `${pt(BORDER_MARGIN_MM)} ${pt(32)} ${pt(model.pageW - BORDER_MARGIN_MM * 2)} ${pt(model.pageH - 68)} re W n`
+    `${pt(BORDER_MARGIN_MM)} ${pt(26)} ${pt(model.pageW - BORDER_MARGIN_MM * 2)} ${pt(model.pageH - 61.5)} re W n`
   );
 
   for (const s of page.shapesWall) {
