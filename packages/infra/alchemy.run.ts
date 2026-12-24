@@ -63,32 +63,6 @@ const db = await D1Database("database", {
   name: local ? "ghn-local" : target.database,
 });
 
-export const web = await TanStackStart("web", {
-  adopt: !target.pr,
-  bindings: {
-    ADMIN_EMAIL: process.env.ADMIN_EMAIL || "",
-    BETTER_AUTH_SECRET: alchemy.secret(required("BETTER_AUTH_SECRET")),
-    BETTER_AUTH_URL: isProd
-      ? "https://api.glowinghousenumbers.com/api/auth"
-      : required("BETTER_AUTH_URL"),
-    COOKIE_DOMAIN: isProd ? "glowinghousenumbers.com" : "",
-    CORS_ORIGIN: isProd
-      ? "https://glowinghousenumbers.com"
-      : required("CORS_ORIGIN"),
-    DB: db,
-
-    VITE_SERVER_URL: isProd
-      ? "https://api.glowinghousenumbers.com"
-      : required("VITE_SERVER_URL"),
-  },
-  cwd: "../../apps/web",
-  domains: isProd
-    ? ["glowinghousenumbers.com", "www.glowinghousenumbers.com"]
-    : undefined,
-  name: target.web,
-  url: true,
-});
-
 export const server = await Worker("server", {
   adopt: !target.pr,
   bindings: {
@@ -129,6 +103,33 @@ export const server = await Worker("server", {
   domains: isProd ? ["api.glowinghousenumbers.com"] : undefined,
   entrypoint: "src/index.ts",
   name: target.server,
+  url: true,
+});
+
+export const web = await TanStackStart("web", {
+  adopt: !target.pr,
+  bindings: {
+    ADMIN_EMAIL: process.env.ADMIN_EMAIL || "",
+    API: server,
+    BETTER_AUTH_SECRET: alchemy.secret(required("BETTER_AUTH_SECRET")),
+    BETTER_AUTH_URL: isProd
+      ? "https://api.glowinghousenumbers.com/api/auth"
+      : required("BETTER_AUTH_URL"),
+    COOKIE_DOMAIN: isProd ? "glowinghousenumbers.com" : "",
+    CORS_ORIGIN: isProd
+      ? "https://glowinghousenumbers.com"
+      : required("CORS_ORIGIN"),
+    DB: db,
+
+    VITE_SERVER_URL: isProd
+      ? "https://api.glowinghousenumbers.com"
+      : required("VITE_SERVER_URL"),
+  },
+  cwd: "../../apps/web",
+  domains: isProd
+    ? ["glowinghousenumbers.com", "www.glowinghousenumbers.com"]
+    : undefined,
+  name: target.web,
   url: true,
 });
 

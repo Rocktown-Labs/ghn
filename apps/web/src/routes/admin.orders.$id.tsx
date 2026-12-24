@@ -14,6 +14,7 @@ import { Skeleton } from "@ghn/ui/components/skeleton";
 import { useParams, createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowLeft,
+  Download,
   Drill,
   Scale,
   Printer,
@@ -24,8 +25,17 @@ import {
 } from "lucide-react";
 import * as React from "react";
 import { toast } from "sonner";
+import { FontLoader } from "three/addons/loaders/FontLoader.js";
+import type { Font } from "three/addons/loaders/FontLoader.js";
 
+import {
+  buildTemplateModel,
+  generateTemplatePdf,
+  generateTemplateSvgs,
+} from "../lib/drilling-template";
 import { productSummary } from "../lib/product-summary";
+import { FONTS } from "../lib/store";
+import type { FontId, SizeId } from "../lib/store";
 
 interface OrderItem {
   id: string;
@@ -63,6 +73,17 @@ interface ShippoRate {
   currency: string;
   duration_terms: string;
 }
+
+const triggerBlobDownload = (blob: Blob, filename: string) => {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
 
 const parseAddress = (address: string) => {
   // Try to parse shippingAddress
@@ -118,6 +139,87 @@ const AdminOrderDetailComponent = () => {
   const [purchasedLabelUrl, setPurchasedLabelUrl] = React.useState<
     string | null
   >(null);
+  const [downloadingTemplateKey, setDownloadingTemplateKey] = React.useState<
+    string | null
+  >(null);
+  const fontCacheRef = React.useRef<Map<string, Font>>(new Map());
+
+  const handleDownloadTemplate = async (
+    item: OrderItem,
+    format: "pdf" | "svg"
+  ) => {
+    const fontKey = item.font as FontId;
+    const sizeKey = item.size as SizeId;
+    const fontMeta = FONTS[fontKey];
+    if (!fontMeta) {
+      toast.error(`Unsupported font "${item.font}" for drilling template`);
+      return;
+    }
+    if (sizeKey !== "small" && sizeKey !== "medium" && sizeKey !== "large") {
+      toast.error(`Unsupported size "${item.size}" for drilling template`);
+      return;
+    }
+
+    const activeKey = `${item.id}-${format}`;
+    try {
+      setDownloadingTemplateKey(activeKey);
+      let font = fontCacheRef.current.get(fontKey);
+      if (!font) {
+        const res = await fetch(fontMeta.file);
+        if (!res.ok) {
+          throw new Error(`Failed to load font ${fontMeta.name}`);
+        }
+        const fontJson = await res.json();
+        font = new FontLoader().parse(fontJson);
+        fontCacheRef.current.set(fontKey, font);
+      }
+
+      const model = buildTemplateModel(font, {
+        color: item.color,
+        digits: item.digits,
+        font: fontKey,
+        orderId: order?.id ?? id,
+        size: sizeKey,
+      });
+
+      const safeOrderId = (order?.id ?? id).replaceAll(/[^a-zA-Z0-9_-]/gu, "-");
+      const safeDigits = item.digits.replaceAll(/[^a-zA-Z0-9_-]/gu, "-");
+      const baseName = `${safeOrderId}-${safeDigits}-${item.size}-${item.font}-template`;
+
+      if (format === "pdf") {
+        const pdfBytes = generateTemplatePdf(model);
+        triggerBlobDownload(
+          new Blob([new Uint8Array(pdfBytes)], { type: "application/pdf" }),
+          `${baseName}.pdf`
+        );
+      } else {
+        const svgs = generateTemplateSvgs(model);
+        for (const [idx, svg] of svgs.entries()) {
+          const suffix = svgs.length > 1 ? `-p${idx + 1}` : "";
+          const filename = `${baseName}${suffix}.svg`;
+          const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+          if (idx === 0) {
+            triggerBlobDownload(blob, filename);
+          } else {
+            setTimeout(() => triggerBlobDownload(blob, filename), idx * 150);
+          }
+        }
+      }
+      const pageNote =
+        model.pages.length > 1 ? ` (${model.pages.length} pages)` : "";
+      toast.success(
+        `Downloaded 1:1 ${format.toUpperCase()} drilling template${pageNote}`
+      );
+    } catch (error: unknown) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Failed to generate drilling template"
+      );
+    } finally {
+      setDownloadingTemplateKey(null);
+    }
+  };
 
   const fetchOrder = React.useCallback(async () => {
     try {
@@ -401,6 +503,35 @@ const AdminOrderDetailComponent = () => {
                         Typeface: {item.font} · Size: {item.size} · Color:{" "}
                         {item.color}
                       </span>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 pt-1">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        disabled={downloadingTemplateKey !== null}
+                        onClick={() => handleDownloadTemplate(item, "pdf")}
+                        className="h-8 rounded-lg border-neutral-700 bg-neutral-900 text-xs font-bold text-white hover:bg-neutral-800"
+                      >
+                        <Download className="h-3.5 w-3.5 mr-1.5" />
+                        {downloadingTemplateKey === `${item.id}-pdf`
+                          ? "Generating PDF..."
+                          : "1:1 Drilling Template (PDF)"}
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        disabled={downloadingTemplateKey !== null}
+                        onClick={() => handleDownloadTemplate(item, "svg")}
+                        className="h-8 rounded-lg border border-neutral-800 text-xs font-bold text-neutral-300 hover:bg-neutral-800 hover:text-white"
+                      >
+                        <Download className="h-3.5 w-3.5 mr-1.5" />
+                        {downloadingTemplateKey === `${item.id}-svg`
+                          ? "Generating SVG..."
+                          : "SVG"}
+                      </Button>
                     </div>
                   </div>
 
