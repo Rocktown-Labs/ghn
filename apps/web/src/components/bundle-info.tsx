@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 
 import { SHIPPING_FLAT_RATE, SHIPPING_THRESHOLD } from "../lib/shipping";
+import { GLOW_CARE, PLA_CARE } from "../lib/site";
 import {
   COLOR_OPTIONS,
   FONT_OPTIONS,
@@ -264,6 +265,22 @@ const BundleInfo = () => (
             Orders ship within the US. Standard shipping is a $
             {SHIPPING_FLAT_RATE.toFixed(2)} flat rate, and orders of $
             {SHIPPING_THRESHOLD} or more ship free.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 py-6">
+          <h3 className="md:col-span-5 text-base font-semibold text-white">
+            Where do they hold up best?
+          </h3>
+          <p className="md:col-span-7 text-sm text-neutral-300 leading-relaxed">
+            {PLA_CARE} {GLOW_CARE} See{" "}
+            <Link
+              to="/policies"
+              className="text-[#A1FFAC] underline underline-offset-4"
+            >
+              shipping, returns and care
+            </Link>{" "}
+            for details.
           </p>
         </div>
       </div>

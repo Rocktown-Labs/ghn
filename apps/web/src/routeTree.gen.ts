@@ -10,6 +10,8 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as ShopRouteImport } from './routes/shop'
+import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as PoliciesRouteImport } from './routes/policies'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as CartRouteImport } from './routes/cart'
@@ -24,6 +26,16 @@ import { Route as AdminOrdersIdRouteImport } from './routes/admin.orders.$id'
 const ShopRoute = ShopRouteImport.update({
   id: '/shop',
   path: '/shop',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PoliciesRoute = PoliciesRouteImport.update({
+  id: '/policies',
+  path: '/policies',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -84,6 +96,8 @@ export interface FileRoutesByFullPath {
   '/cart': typeof CartRoute
   '/dashboard': typeof DashboardRoute
   '/login': typeof LoginRoute
+  '/policies': typeof PoliciesRoute
+  '/privacy': typeof PrivacyRoute
   '/shop': typeof ShopRouteWithChildren
   '/shop/$id': typeof ShopIdRoute
   '/admin/': typeof AdminIndexRoute
@@ -96,6 +110,8 @@ export interface FileRoutesByTo {
   '/cart': typeof CartRoute
   '/dashboard': typeof DashboardRoute
   '/login': typeof LoginRoute
+  '/policies': typeof PoliciesRoute
+  '/privacy': typeof PrivacyRoute
   '/shop/$id': typeof ShopIdRoute
   '/admin': typeof AdminIndexRoute
   '/shop': typeof ShopIndexRoute
@@ -109,6 +125,8 @@ export interface FileRoutesById {
   '/cart': typeof CartRoute
   '/dashboard': typeof DashboardRoute
   '/login': typeof LoginRoute
+  '/policies': typeof PoliciesRoute
+  '/privacy': typeof PrivacyRoute
   '/shop': typeof ShopRouteWithChildren
   '/shop/$id': typeof ShopIdRoute
   '/admin/': typeof AdminIndexRoute
@@ -124,6 +142,8 @@ export interface FileRouteTypes {
     | '/cart'
     | '/dashboard'
     | '/login'
+    | '/policies'
+    | '/privacy'
     | '/shop'
     | '/shop/$id'
     | '/admin/'
@@ -136,6 +156,8 @@ export interface FileRouteTypes {
     | '/cart'
     | '/dashboard'
     | '/login'
+    | '/policies'
+    | '/privacy'
     | '/shop/$id'
     | '/admin'
     | '/shop'
@@ -148,6 +170,8 @@ export interface FileRouteTypes {
     | '/cart'
     | '/dashboard'
     | '/login'
+    | '/policies'
+    | '/privacy'
     | '/shop'
     | '/shop/$id'
     | '/admin/'
@@ -162,6 +186,8 @@ export interface RootRouteChildren {
   CartRoute: typeof CartRoute
   DashboardRoute: typeof DashboardRoute
   LoginRoute: typeof LoginRoute
+  PoliciesRoute: typeof PoliciesRoute
+  PrivacyRoute: typeof PrivacyRoute
   ShopRoute: typeof ShopRouteWithChildren
 }
 
@@ -172,6 +198,20 @@ declare module '@tanstack/react-router' {
       path: '/shop'
       fullPath: '/shop'
       preLoaderRoute: typeof ShopRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/policies': {
+      id: '/policies'
+      path: '/policies'
+      fullPath: '/policies'
+      preLoaderRoute: typeof PoliciesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -278,6 +318,8 @@ const rootRouteChildren: RootRouteChildren = {
   CartRoute: CartRoute,
   DashboardRoute: DashboardRoute,
   LoginRoute: LoginRoute,
+  PoliciesRoute: PoliciesRoute,
+  PrivacyRoute: PrivacyRoute,
   ShopRoute: ShopRouteWithChildren,
 }
 export const routeTree = rootRouteImport

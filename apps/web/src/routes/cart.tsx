@@ -99,6 +99,10 @@ const checkoutLabel = (busy: boolean, total: number) => {
   }
   return busy ? "Opening Stripe…" : `Checkout · $${total.toFixed(2)}`;
 };
+// Mirrors the address schema in apps/server/src/checkout.ts.
+const US_STATE_PATTERN = /^[A-Za-z]{2}$/u;
+const US_ZIP_PATTERN = /^\d{5}(-\d{4})?$/u;
+
 const CartComponent = () => {
   const {
     cart,
@@ -114,9 +118,18 @@ const CartComponent = () => {
   const [email, setEmail] = React.useState("");
   const [checkingOut, setCheckingOut] = React.useState(false);
   const [mounted, setMounted] = React.useState(false);
+  const [checkoutCanceled, setCheckoutCanceled] = React.useState(false);
 
   React.useEffect(() => {
     setMounted(true);
+    // Stripe sends canceled checkouts back to /cart?checkout_canceled=true.
+    // Show the notice once, then drop the param so reloads don't repeat it.
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("checkout_canceled") === "true") {
+      setCheckoutCanceled(true);
+      url.searchParams.delete("checkout_canceled");
+      window.history.replaceState(window.history.state, "", url);
+    }
   }, []);
 
   React.useEffect(() => {
@@ -157,6 +170,16 @@ const CartComponent = () => {
       toast.error("Please complete your shipping address to check out.");
       return;
     }
+    const stateCode = state.trim().toUpperCase();
+    const zipCode = zip.trim();
+    if (!US_STATE_PATTERN.test(stateCode)) {
+      toast.error("Enter your state as a 2-letter code, like TX.");
+      return;
+    }
+    if (!US_ZIP_PATTERN.test(zipCode)) {
+      toast.error("Enter a 5-digit ZIP code, like 78701 or 78701-1234.");
+      return;
+    }
 
     setCheckingOut(true);
     toast.loading("Connecting to Stripe Secure Payments...", {
@@ -168,9 +191,9 @@ const CartComponent = () => {
         city,
         country: "US",
         name,
-        state,
+        state: stateCode,
         street1,
-        zip,
+        zip: zipCode,
       });
 
       const response = await fetch(`${env.VITE_SERVER_URL}/api/checkout`, {
@@ -272,6 +295,13 @@ const CartComponent = () => {
             </button>
           )}
         </section>
+
+        {checkoutCanceled && cart.length > 0 && (
+          <output className="mb-8 block rounded-2xl border border-neutral-800 bg-neutral-900/40 px-5 py-4 text-sm text-neutral-300">
+            Checkout was canceled. Your cart is still saved and you were not
+            charged.
+          </output>
+        )}
 
         {cart.length === 0 ? (
           /* EMPTY STATE */
@@ -600,8 +630,9 @@ const CartComponent = () => {
                     Checkout
                   </div>
                   <p className="text-[10px] text-neutral-500 leading-relaxed">
-                    Pay securely with Stripe. Standard U.S. shipping is $4.99,
-                    free on orders of $50 or more.
+                    Pay securely with Stripe. Standard U.S. shipping is $
+                    {SHIPPING_FLAT_RATE.toFixed(2)}, free on orders of $
+                    {SHIPPING_THRESHOLD} or more.
                   </p>
                 </div>
               )}{" "}
@@ -614,6 +645,23 @@ const CartComponent = () => {
                 <CreditCard className="h-4 w-4" />
                 {checkoutLabel(checkingOut, grandTotal)}
               </button>
+              <p className="text-center text-[11px] text-neutral-500">
+                See our{" "}
+                <Link
+                  to="/policies"
+                  className="text-neutral-300 underline underline-offset-2 hover:text-white"
+                >
+                  shipping and return policies
+                </Link>{" "}
+                and{" "}
+                <Link
+                  to="/privacy"
+                  className="text-neutral-300 underline underline-offset-2 hover:text-white"
+                >
+                  privacy policy
+                </Link>
+                .
+              </p>
             </div>
           </div>
         )}

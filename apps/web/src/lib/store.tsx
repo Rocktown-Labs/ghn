@@ -63,7 +63,7 @@ export const SIZES = {
     price: 14.99,
   },
   small: {
-    dimensions: '2" × 3" × 1"',
+    dimensions: '3" × 2" × 1"',
     id: "small",
     name: "Small",
     price: 9.99,
@@ -214,7 +214,7 @@ export const SOLID_SIZES = {
     price: 11.99,
   },
   small: {
-    dimensions: '2" × 3" × 1"',
+    dimensions: '3" × 2" × 1"',
     id: "small",
     name: "Small",
     price: 7.99,

@@ -3,12 +3,13 @@ import { Input } from "@ghn/ui/components/input";
 import { Label } from "@ghn/ui/components/label";
 import { useForm } from "@tanstack/react-form";
 import { useNavigate } from "@tanstack/react-router";
-import { ShieldCheck, Truck, Sparkles } from "lucide-react";
+import { Mail, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import z from "zod";
 
 import { authClient } from "@/lib/auth-client";
 
+import { SUPPORT_EMAIL } from "../lib/site";
 import Loader from "./loader";
 
 export default function SignInForm({
@@ -67,85 +68,64 @@ export default function SignInForm({
       <div className="w-full max-w-4xl bg-neutral-900/40 border border-neutral-800 rounded-3xl overflow-hidden shadow-2xl flex flex-col md:flex-row relative">
         <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-white/0 via-white/10 to-white/0" />
 
-        {/* Left Side: Brand Value Props */}
         <div className="w-full md:w-1/2 bg-neutral-900/50 p-8 md:p-12 border-b md:border-b-0 md:border-r border-neutral-800 flex flex-col justify-between gap-8">
           <div className="space-y-6">
-            {/* Logo */}
-            <div className="flex items-center gap-3">
-              <img
-                src="/images/logo.png"
-                alt="GHN Logo"
-                className="h-10 w-auto"
-              />
-              <div className="leading-none">
-                <span className="text-sm font-black tracking-widest text-white uppercase block">
-                  Glowing
-                </span>
-                <span className="text-[10px] font-extrabold tracking-wider text-neutral-400 uppercase">
-                  House Numbers
-                </span>
-              </div>
-            </div>
+            <img
+              src="/images/ghn-logo.png"
+              alt="Glowing House Numbers"
+              width={415}
+              height={154}
+              className="h-10 w-auto"
+            />
 
             <div className="space-y-2">
-              <h2 className="text-2xl font-black text-white">Welcome Back</h2>
+              <h2 className="text-2xl font-black text-white">Welcome back</h2>
               <p className="text-xs text-neutral-400 leading-relaxed font-semibold">
-                Sign in to check print status, update shipping coordinates,
-                download float spacer templates, or manage orders.
+                Sign in to view your account and check out with your saved
+                email.
               </p>
             </div>
           </div>
 
-          {/* Marketing points list */}
           <div className="space-y-4">
             <div className="flex gap-3">
               <div className="p-1 rounded-lg bg-indigo-500/10 text-indigo-400 shrink-0 h-6 w-6 flex items-center justify-center">
-                <Truck className="h-3.5 w-3.5" />
+                <Mail className="h-3.5 w-3.5" />
               </div>
               <div>
-                <h4 className="text-xs font-bold text-white">
-                  Automated Fulfill Alert
-                </h4>
+                <h4 className="text-xs font-bold text-white">Order emails</h4>
                 <p className="text-[10px] text-neutral-400 font-medium mt-0.5">
-                  Instant alerts when our printer and Shippo labels purchase
-                  completes.
+                  Every order gets email updates for payment, printing and
+                  shipping, with tracking once the label is created.
                 </p>
               </div>
             </div>
-
             <div className="flex gap-3">
               <div className="p-1 rounded-lg bg-purple-500/10 text-purple-400 shrink-0 h-6 w-6 flex items-center justify-center">
                 <ShieldCheck className="h-3.5 w-3.5" />
               </div>
               <div>
                 <h4 className="text-xs font-bold text-white">
-                  Design File Safety
+                  Secure payments
                 </h4>
                 <p className="text-[10px] text-neutral-400 font-medium mt-0.5">
-                  Your layout profiles and character dimensions are stored
-                  securely.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex gap-3">
-              <div className="p-1 rounded-lg bg-emerald-500/10 text-emerald-400 shrink-0 h-6 w-6 flex items-center justify-center">
-                <Sparkles className="h-3.5 w-3.5" />
-              </div>
-              <div>
-                <h4 className="text-xs font-bold text-white">
-                  Direct Support Channel
-                </h4>
-                <p className="text-[10px] text-neutral-400 font-medium mt-0.5">
-                  24-hour response SLA from the engineering & print farm crew.
+                  Payments run through Stripe. We never see or store your card
+                  number.
                 </p>
               </div>
             </div>
           </div>
 
-          <div className="text-[10px] text-neutral-500 font-semibold uppercase tracking-wider">
-            Premium custom address systems
-          </div>
+          <p className="text-[11px] text-neutral-500 font-medium">
+            Questions about an order? Email{" "}
+            <a
+              href={`mailto:${SUPPORT_EMAIL}`}
+              className="text-neutral-300 underline underline-offset-2 hover:text-white"
+            >
+              {SUPPORT_EMAIL}
+            </a>
+            .
+          </p>
         </div>
 
         {/* Right Side: Account Sign In Form */}
@@ -180,7 +160,7 @@ export default function SignInForm({
                       id={field.name}
                       name={field.name}
                       type="email"
-                      placeholder="cam@example.com"
+                      placeholder="you@example.com"
                       value={field.state.value}
                       onBlur={field.handleBlur}
                       onChange={(e) => field.handleChange(e.target.value)}

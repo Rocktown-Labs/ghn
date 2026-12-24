@@ -3,12 +3,13 @@ import { Input } from "@ghn/ui/components/input";
 import { Label } from "@ghn/ui/components/label";
 import { useForm } from "@tanstack/react-form";
 import { useNavigate } from "@tanstack/react-router";
-import { ShieldCheck, Truck, Sparkles } from "lucide-react";
+import { Mail, ShieldCheck, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import z from "zod";
 
 import { authClient } from "@/lib/auth-client";
 
+import { SUPPORT_EMAIL } from "../lib/site";
 import Loader from "./loader";
 
 export default function SignUpForm({
@@ -70,86 +71,80 @@ export default function SignUpForm({
       <div className="w-full max-w-4xl bg-neutral-900/40 border border-neutral-800 rounded-3xl overflow-hidden shadow-2xl flex flex-col md:flex-row relative">
         <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-white/0 via-white/10 to-white/0" />
 
-        {/* Left Side: Brand Value Props */}
         <div className="w-full md:w-1/2 bg-neutral-900/50 p-8 md:p-12 border-b md:border-b-0 md:border-r border-neutral-800 flex flex-col justify-between gap-8">
           <div className="space-y-6">
-            {/* Logo */}
-            <div className="flex items-center gap-3">
-              <img
-                src="/images/logo.png"
-                alt="GHN Logo"
-                className="h-10 w-auto"
-              />
-              <div className="leading-none">
-                <span className="text-sm font-black tracking-widest text-white uppercase block">
-                  Glowing
-                </span>
-                <span className="text-[10px] font-extrabold tracking-wider text-neutral-400 uppercase">
-                  House Numbers
-                </span>
-              </div>
-            </div>
+            <img
+              src="/images/ghn-logo.png"
+              alt="Glowing House Numbers"
+              width={415}
+              height={154}
+              className="h-10 w-auto"
+            />
 
             <div className="space-y-2">
               <h2 className="text-2xl font-black text-white">
-                Join the Print Queue
+                Create your account
               </h2>
               <p className="text-xs text-neutral-400 leading-relaxed font-semibold">
-                Create an account to track your architectural custom address
-                prints from layout validation to the final shipment.
+                An account saves your email for checkout and gives you a simple
+                account page.
               </p>
             </div>
           </div>
 
-          {/* Marketing points list */}
           <div className="space-y-4">
             <div className="flex gap-3">
               <div className="p-1 rounded-lg bg-emerald-500/10 text-emerald-400 shrink-0 h-6 w-6 flex items-center justify-center">
-                <Truck className="h-3.5 w-3.5" />
+                <Mail className="h-3.5 w-3.5" />
               </div>
               <div>
-                <h4 className="text-xs font-bold text-white">
-                  Real-Time Queue Tracking
-                </h4>
+                <h4 className="text-xs font-bold text-white">Order emails</h4>
                 <p className="text-[10px] text-neutral-400 font-medium mt-0.5">
-                  Watch your design go from slice parameters to the print beds.
+                  We email you when payment is received, when printing starts,
+                  and when your shipping label is created with tracking.
                 </p>
               </div>
             </div>
-
             <div className="flex gap-3">
               <div className="p-1 rounded-lg bg-blue-500/10 text-blue-400 shrink-0 h-6 w-6 flex items-center justify-center">
+                <UserRound className="h-3.5 w-3.5" />
+              </div>
+              <div>
+                <h4 className="text-xs font-bold text-white">
+                  Faster checkout
+                </h4>
+                <p className="text-[10px] text-neutral-400 font-medium mt-0.5">
+                  Your account email fills in at checkout, so there is one less
+                  thing to type.
+                </p>
+              </div>
+            </div>
+            <div className="flex gap-3">
+              <div className="p-1 rounded-lg bg-rose-500/10 text-rose-400 shrink-0 h-6 w-6 flex items-center justify-center">
                 <ShieldCheck className="h-3.5 w-3.5" />
               </div>
               <div>
                 <h4 className="text-xs font-bold text-white">
-                  10-Year Weatherproof Guarantee
+                  Secure payments
                 </h4>
                 <p className="text-[10px] text-neutral-400 font-medium mt-0.5">
-                  Registration locks in your 100% replacement warranty coverage.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex gap-3">
-              <div className="p-1 rounded-lg bg-rose-500/10 text-rose-400 shrink-0 h-6 w-6 flex items-center justify-center">
-                <Sparkles className="h-3.5 w-3.5" />
-              </div>
-              <div>
-                <h4 className="text-xs font-bold text-white">
-                  Exclusive Material Access
-                </h4>
-                <p className="text-[10px] text-neutral-400 font-medium mt-0.5">
-                  Access glow-in-the-dark neon lines and custom metallic
-                  filament options.
+                  Payments run through Stripe. We never see or store your card
+                  number.
                 </p>
               </div>
             </div>
           </div>
 
-          <div className="text-[10px] text-neutral-500 font-semibold uppercase tracking-wider">
-            Premium custom address systems
-          </div>
+          <p className="text-[11px] text-neutral-500 font-medium">
+            Questions about an order? Email{" "}
+            <a
+              href={`mailto:${SUPPORT_EMAIL}`}
+              className="text-neutral-300 underline underline-offset-2 hover:text-white"
+            >
+              {SUPPORT_EMAIL}
+            </a>
+            .
+          </p>
         </div>
 
         {/* Right Side: Account Sign Up Form */}
@@ -183,7 +178,7 @@ export default function SignUpForm({
                     <Input
                       id={field.name}
                       name={field.name}
-                      placeholder="Cam Stewart"
+                      placeholder="Alex Rivera"
                       value={field.state.value}
                       onBlur={field.handleBlur}
                       onChange={(e) => field.handleChange(e.target.value)}
@@ -217,7 +212,7 @@ export default function SignUpForm({
                       id={field.name}
                       name={field.name}
                       type="email"
-                      placeholder="cam@example.com"
+                      placeholder="you@example.com"
                       value={field.state.value}
                       onBlur={field.handleBlur}
                       onChange={(e) => field.handleChange(e.target.value)}

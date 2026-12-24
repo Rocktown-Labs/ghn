@@ -74,6 +74,6 @@ export const totals = (cart: z.infer<typeof checkout>["cart"]) => {
     (sum, item) => sum + Math.round(item.config.price * 100) * item.quantity,
     0
   );
-  const shipping = subtotal >= 5000 ? 0 : 499;
+  const shipping = subtotal >= 5000 ? 0 : 699;
   return { shipping, total: subtotal + shipping };
 };

@@ -46,7 +46,7 @@ test("server quotes every character and ignores supplied prices", () => {
         ],
       }).cart
     )
-  ).toEqual({ shipping: 499, total: 2897 });
+  ).toEqual({ shipping: 699, total: 3097 });
   for (const change of [
     { digits: "8!" },
     { color: "gold" },
