@@ -6,6 +6,17 @@ import * as React from "react";
 import { authClient } from "../lib/auth-client";
 import { useCart } from "../lib/store";
 
+const BrandLogo = ({ className }: { className: string }) => (
+  <img
+    src="/images/ghn-logo.png"
+    alt="Glowing House Numbers"
+    width={415}
+    height={154}
+    className={className}
+    decoding="async"
+  />
+);
+
 const Header = () => {
   const { getTotalItems, isLoaded } = useCart();
   const { data: session } = authClient.useSession();
@@ -19,7 +30,7 @@ const Header = () => {
 
   const totalItems = mounted && isLoaded ? getTotalItems() : 0;
   const isAuthenticated = !!session;
-  const isAdmin = pathname.startsWith("/admin");
+  const isAdmin = pathname === "/admin" || pathname.startsWith("/admin/");
 
   return (
     <>
@@ -28,14 +39,7 @@ const Header = () => {
         <div className="md:hidden bg-neutral-950 border-b border-white/10 select-none">
           <div className="mx-auto flex max-w-7xl items-center justify-center px-4 py-2.5">
             <Link to="/" className="flex items-center shrink-0">
-              <img
-                src="/images/ghn-logo.png"
-                alt="Glowing House Numbers"
-                width={415}
-                height={154}
-                className="h-8 sm:h-9 w-auto"
-                decoding="async"
-              />
+              <BrandLogo className="h-8 sm:h-9 w-auto" />
             </Link>
           </div>
         </div>
@@ -51,14 +55,7 @@ const Header = () => {
                 to="/"
                 className="flex items-center shrink-0 transition-transform duration-300 hover:scale-105"
               >
-                <img
-                  src="/images/ghn-logo.png"
-                  alt="Glowing House Numbers"
-                  width={415}
-                  height={154}
-                  className="h-10 w-auto"
-                  decoding="async"
-                />
+                <BrandLogo className="h-10 w-auto" />
               </Link>
 
               {/* Nav Links */}
