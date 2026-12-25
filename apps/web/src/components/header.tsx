@@ -19,9 +19,28 @@ const Header = () => {
 
   const totalItems = mounted && isLoaded ? getTotalItems() : 0;
   const isAuthenticated = !!session;
+  const isAdmin = pathname.startsWith("/admin");
 
   return (
     <>
+      {/* 0. Mobile - Centered In-Flow Brand Bar */}
+      {!isAdmin && (
+        <div className="md:hidden bg-neutral-950 border-b border-white/10 select-none">
+          <div className="mx-auto flex max-w-7xl items-center justify-center px-4 py-2.5">
+            <Link to="/" className="flex items-center shrink-0">
+              <img
+                src="/images/ghn-logo.png"
+                alt="Glowing House Numbers"
+                width={415}
+                height={154}
+                className="h-8 sm:h-9 w-auto"
+                decoding="async"
+              />
+            </Link>
+          </div>
+        </div>
+      )}
+
       {/* 1. Desktop - Floating Pill Header */}
       <nav className="hidden md:block fixed top-6 left-0 right-0 z-50 slide-in-diagonal select-none">
         <div className="container mx-auto px-6 max-w-7xl">
