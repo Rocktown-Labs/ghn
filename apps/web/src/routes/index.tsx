@@ -12,8 +12,8 @@ import {
   DEFAULT_DESCRIPTION,
   DEFAULT_TITLE,
   buildPageHead,
-  homeFaqJsonLd,
   bundleProductJsonLd,
+  homeFaqJsonLd,
 } from "../lib/seo";
 import { getFreeShippingRemaining, SHIPPING_THRESHOLD } from "../lib/shipping";
 import type { ColorId, SizeId, FontId, SolidColorId } from "../lib/store";

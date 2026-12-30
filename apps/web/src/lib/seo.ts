@@ -196,9 +196,8 @@ export const HOME_FAQS: readonly { question: string; answer: string }[] = [
     question: "Which finishes glow?",
   },
   {
-    answer:
-      "The homepage bundle covers 1 to 5 matching characters in one style. For longer addresses, mixed finishes, mixed sizes, or single replacements, order individual characters in the Shop at the exact same per-character pricing.",
-    question: "What if my address has 6+ characters or I want mixed colors?",
+    answer: `The homepage bundle covers 1 to ${MAX_BUNDLE_CHARACTERS} matching characters in one style. For longer addresses, mixed finishes, mixed sizes, or single replacements, order individual characters in the Shop at the exact same per-character pricing.`,
+    question: `What if my address has ${MAX_BUNDLE_CHARACTERS + 1}+ characters or I want mixed colors?`,
   },
   {
     answer:
