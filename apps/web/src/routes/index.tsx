@@ -12,6 +12,7 @@ import {
   DEFAULT_DESCRIPTION,
   DEFAULT_TITLE,
   buildPageHead,
+  homeFaqJsonLd,
   bundleProductJsonLd,
 } from "../lib/seo";
 import { getFreeShippingRemaining, SHIPPING_THRESHOLD } from "../lib/shipping";
@@ -396,7 +397,7 @@ export const Route = createFileRoute("/")({
   head: () =>
     buildPageHead({
       description: DEFAULT_DESCRIPTION,
-      jsonLd: bundleProductJsonLd(),
+      jsonLd: [bundleProductJsonLd(), homeFaqJsonLd()],
       path: "/",
       title: DEFAULT_TITLE,
     }),

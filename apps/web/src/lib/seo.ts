@@ -1,4 +1,5 @@
-import { SHIPPING_THRESHOLD } from "./shipping";
+import { SHIPPING_FLAT_RATE, SHIPPING_THRESHOLD } from "./shipping";
+import { GLOW_CARE, PLA_CARE } from "./site";
 import {
   COLOR_OPTIONS,
   FONT_OPTIONS,
@@ -171,6 +172,57 @@ export const bundleProductJsonLd = (): JsonLd => ({
   image: OG_IMAGE,
   name: "Custom 3D-Printed House Number Bundle",
   offers: offer(`${SITE_URL}/`, MAX_BUNDLE_CHARACTERS),
+  url: `${SITE_URL}/`,
+});
+
+const priceSpan = (sizes: readonly { price: number }[]) => {
+  const prices = sizes.map((size) => size.price);
+  return `$${Math.min(...prices).toFixed(2)} to $${Math.max(...prices).toFixed(2)}`;
+};
+
+/**
+ * Plain-text copy of the homepage "Common questions" section in
+ * components/bundle-info.tsx. A test renders that section and checks every
+ * question and answer here still matches what visitors see.
+ */
+export const HOME_FAQS: readonly { question: string; answer: string }[] = [
+  {
+    answer:
+      "No wiring, batteries, or solar panels required. Our UV Glow line is designed so the 3D-printed material itself glows after dark. The on-screen 3D view is a preview while we finish outdoor glow and finish checks.",
+    question: "How do the glow numbers work without wires?",
+  },
+  {
+    answer: `UV Glow comes in ${COLOR_OPTIONS.length} fluorescent colors (${priceSpan(SIZE_OPTIONS)} per character) made to glow after dark. Choose from ${SOLID_COLOR_OPTIONS.length} non-glow Bambu Lab PLA finishes across Basic Solid, Matte Finish, and Metallic Silk (${priceSpan(SOLID_SIZE_OPTIONS)} per character).`,
+    question: "Which finishes glow?",
+  },
+  {
+    answer:
+      "The homepage bundle covers 1 to 5 matching characters in one style. For longer addresses, mixed finishes, mixed sizes, or single replacements, order individual characters in the Shop at the exact same per-character pricing.",
+    question: "What if my address has 6+ characters or I want mixed colors?",
+  },
+  {
+    answer:
+      "Our design puts the hardware behind each character on stand-off spacers so the front face stays clean with no visible screw heads. As noted on our About page, we are finalizing hardware and fit testing before shipping.",
+    question: "How do the numbers mount to the wall?",
+  },
+  {
+    answer: `Orders ship within the US. Standard shipping is a $${SHIPPING_FLAT_RATE.toFixed(2)} flat rate, and orders of $${SHIPPING_THRESHOLD} or more ship free.`,
+    question: "How much does shipping cost?",
+  },
+  {
+    answer: `${PLA_CARE} ${GLOW_CARE} See shipping, returns and care for details.`,
+    question: "Where do they hold up best?",
+  },
+];
+
+export const homeFaqJsonLd = (): JsonLd => ({
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: HOME_FAQS.map(({ answer, question }) => ({
+    "@type": "Question",
+    acceptedAnswer: { "@type": "Answer", text: answer },
+    name: question,
+  })),
   url: `${SITE_URL}/`,
 });
 

@@ -1,0 +1,34 @@
+# Glowing House Numbers
+
+> Custom 3D-printed house numbers and letters that glow in the dark. Design a matching 1 to 5 character address bundle in a live 3D preview, choose UV Glow or a non-glow PLA finish, and get free US shipping on orders of $50 or more.
+
+## Products
+
+- [Design a bundle](https://glowinghousenumbers.com/): type 1 to 5 numbers or letters (like 42, 102A, or SHED), pick a finish, color, size, and font (Modern Sans, Elegant Script, Classic Serif, or Bold Stencil), and check the 3D preview.
+- [Shop individual characters](https://glowinghousenumbers.com/shop): numbers 0 to 9 and letters A to Z for longer addresses, mixed finishes, or single replacements, at the same per-character pricing.
+
+## Pricing (per character)
+
+- UV Glow, 5 fluorescent colors (Green, Yellow, Pink, Blue, Orange): Small 3" × 2" × 1" $9.99, Medium 4" × 3" × 1" $14.99, Large 6" × 4" × 1" $19.99.
+- Non-glow Bambu Lab PLA, 14 finishes across Basic Solid, Matte, and Metallic Silk: Small $7.99, Medium $11.99, Large $15.99.
+
+## UV Glow care
+
+- UV Glow is strontium aluminate PLA. Daylight or UV light charges it, with no wires or batteries.
+- Green and Blue glow brightest and longest; Yellow, Orange, and Pink glow softer and fade sooner.
+
+## PLA care
+
+- Every character is printed in Bambu Lab PLA, which starts to soften around 55–60°C (131–140°F).
+- They do best on covered porches, shaded entries, mailboxes, and in mild climates. Avoid dark finishes in direct, unshaded afternoon sun in extreme heat.
+
+## Shipping and returns
+
+- [Shipping, returns and care](https://glowinghousenumbers.com/policies): printed to order in 3–5 business days, then USPS Ground Advantage (2–5 business days). Standard US shipping is a $6.99 flat rate, free at $50+.
+- Orders are custom, so change-of-mind returns aren't accepted. Damaged, defective, or misprinted orders reported within 14 days of delivery with a photo get a free replacement or a full refund.
+
+## Company
+
+- [About](https://glowinghousenumbers.com/about)
+- [Privacy](https://glowinghousenumbers.com/privacy)
+- Support: support@glowinghousenumbers.com
